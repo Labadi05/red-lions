@@ -13,6 +13,7 @@ const tiles = [
   ["/news", "nav.news", "📰"],
   ["/fixtures", "nav.fixtures", "⚽"],
   ["/stats", "nav.stats", "📊"],
+  ["/squad", "nav.squad", "👥"],
   ["/gallery", "nav.gallery", "📸"],
   ["/contact", "nav.contact", "📬"],
   ["/install", "nav.install", "📲"],
@@ -137,9 +138,26 @@ export default async function Home() {
         </div>
       </div>
 
-      {/* LIVE CARDS */}
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <div className="grid gap-5 md:grid-cols-3">
+        {/* EXPLORE TILES (first) */}
+        <h2 className="rl-reveal text-center text-2xl font-bold">{t("home.explore")}</h2>
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+          {tiles.map(([href, key, icon], i) => (
+            <Link
+              key={href}
+              href={href}
+              className={`rl-tile rl-reveal rounded-2xl border border-white/10 border-t-4 bg-white/5 p-5 text-center ${
+                i % 2 === 0 ? "!border-t-red-600" : "!border-t-emerald-500"
+              }`}
+            >
+              <div className="text-3xl">{icon}</div>
+              <div className="mt-2 text-sm font-semibold">{t(key)}</div>
+            </Link>
+          ))}
+        </div>
+
+        {/* LIVE CARDS (below) */}
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
           <Link href="/fixtures" className={`${card} border-t-4 !border-t-red-600`}>
             <div className="flex items-center gap-2 text-sm font-semibold text-red-400">
               <span className="rl-live inline-block h-2.5 w-2.5 rounded-full bg-red-500" />
@@ -209,23 +227,6 @@ export default async function Home() {
               <p className="mt-3 text-neutral-300">{t("home.noScorer")}</p>
             )}
           </Link>
-        </div>
-
-        {/* EXPLORE TILES */}
-        <h2 className="rl-reveal mt-16 text-center text-2xl font-bold">{t("home.explore")}</h2>
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-          {tiles.map(([href, key, icon], i) => (
-            <Link
-              key={href}
-              href={href}
-              className={`rl-tile rl-reveal rounded-2xl border border-white/10 border-t-4 bg-white/5 p-5 text-center ${
-                i % 2 === 0 ? "!border-t-red-600" : "!border-t-emerald-500"
-              }`}
-            >
-              <div className="text-3xl">{icon}</div>
-              <div className="mt-2 text-sm font-semibold">{t(key)}</div>
-            </Link>
-          ))}
         </div>
       </section>
     </main>
