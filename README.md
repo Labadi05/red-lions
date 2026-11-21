@@ -87,7 +87,49 @@ Each player has an individual account created by the captain.
 - Fonts through `next/font` (Geist, and Cairo for Arabic), served from the site itself
 
 
+## Getting started
 
+Requirements: [Node.js](https://nodejs.org/) (LTS).
+
+```bash
+git clone <this-repo-url>
+cd red-lions
+npm install
+```
+
+Create a `.env.local` file in the project root:
+
+```
+SESSION_SECRET=<a long random string>
+ADMIN_PASSWORD=<password for the captain account>
+```
+
+Generate a secret with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000.
+
+On the first run the database is created automatically in `data/`, the squad is loaded, and a captain account is created with the username `captain` and the `ADMIN_PASSWORD` you set. Player accounts are then created from the captain's dashboard.
+
+> Watch and remenber that  `.env.local` or the `data/` folder contain secrets, player logins and uploaded files , Do not share !!.
+
+## Languages
+
+All wording for the public site and the players' portal lives in plain text files in `lib/i18n/`:
+
+- `en-common.js`, `en-public.js`, `en-portal.js` for English
+- `ar-common.js`, `ar-public.js`, `ar-portal.js` for Arabic
+
+To fix a sentence, edit its line in the matching file. Content typed by the captain (news, event titles, messages) is shown exactly as written.
 
 <<<<<<< HEAD
 ```
