@@ -45,6 +45,7 @@ Each player has an individual account created by the captain.
 - **Gallery**: includes the players-only photos and clips.
 -  **Phone notifications**: players can turn on alerts for new announcements, events and schedule changes, polls, lineups, messages and tasks, payments and replies to their suggestions. Alerts never include private amounts.
 - **Tactics**: the captain's formations, set pieces and plays, with arrows, notes and step-by-step animation (Play button), plus a tactic attached to the next match.
+- **Availability**: players mark themselves injured or away for a period; the captain is alerted and those players count as unavailable on planning screens, with excused absences kept out of their attendance rate.
 
 ## Captain's dashboard
 
