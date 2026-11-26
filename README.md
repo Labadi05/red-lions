@@ -67,6 +67,7 @@ Each player has an individual account created by the captain.
 - **Security log**: failed login attempts from the last 7 days.
 - **Notify**: send a custom alert to everyone or selected players, and see how many players have notifications on.
 - **Tactics board**: build formations and plays on a pitch (drag players, arrows, text, undo/redo, animated steps), attach them to a match, save as an image for WeChat, and show them to players.
+- **Availability**: see who is injured or away now and coming up, add or remove entries, and see unavailable players on events, lineups and teams.
 
 ## Security and privacy
 
