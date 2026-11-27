@@ -80,6 +80,10 @@ export default async function AdminPage({ searchParams }) {
             🧠 Tactics
           </Link>
 
+          <Link href="/admin/info" className={linkStyle}>
+            📇 Player info
+          </Link>
+
            <Link href="/admin/squad" className={linkStyle}>
             👥 Squad
           </Link>

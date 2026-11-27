@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import db from "@/lib/db";
 import { getSession } from "@/lib/session";
-import { TYPES, formatWhen, nowInJinzhou } from "@/lib/format";
+import { TYPES, formatWhen, formatDayMonth, nowInJinzhou } from "@/lib/format";
 import { getMyAttendance } from "@/lib/attendance";
 import { getPolls } from "@/lib/polls";
 import { getUnreadCount } from "@/lib/messages";
@@ -25,6 +25,10 @@ import AvailabilityForm from "@/components/portal/AvailabilityForm";
 import { getMyAvailability } from "@/lib/availability";
 import { AWAY_KINDS } from "@/lib/availabilityKinds";
 import { endAvailability } from "./availability-actions";
+import PlayerPhoto from "@/components/PlayerPhoto";
+import MyInfoForm from "@/components/portal/MyInfoForm";
+import { getBirthdays } from "@/lib/birthdays";
+
 
 export const dynamic = "force-dynamic";
 
@@ -140,6 +144,13 @@ export default async function PortalPage() {
     tactics.filter((x) => x.event_id).map((x) => [x.event_id, x])
   );
   const myAvail = getMyAvailability(session.uid);
+
+  const birthdays = getBirthdays();
+  const birthdayToday = birthdays.filter((b) => b.days === 0);
+  const nextBirthdays = birthdays.filter((b) => b.days > 0).slice(0, 5);
+  const myInfo = me.player_id
+    ? db.prepare("SELECT birthday, phone FROM players WHERE id = ?").get(me.player_id)
+    : null;
 
   const teamLabels = {
     teams: [t("teams.red"), t("teams.green"), t("teams.white"), t("teams.gold")],
@@ -357,6 +368,28 @@ export default async function PortalPage() {
           </div>
 
           <div className="min-w-0">
+                        {birthdayToday.length > 0 && (
+              <div className="rl-fade-up mb-5 flex items-center gap-4 rounded-2xl border border-gold/60 bg-gradient-to-r from-[#3a2a05] to-[#0a1810] px-5 py-4">
+                <span className="rl-float text-4xl">🎂</span>
+                <div className="space-y-1">
+                  {birthdayToday.some((b) => b.id === me.player_id) && (
+                    <p className="text-lg font-black text-gold">
+                      {t("bday.todayYou", { name: player.name })}
+                    </p>
+                  )}
+                  {birthdayToday.filter((b) => b.id !== me.player_id).length > 0 && (
+                    <p className="font-semibold">
+                      {t("bday.today", {
+                        names: birthdayToday
+                          .filter((b) => b.id !== me.player_id)
+                          .map((b) => b.name)
+                          .join(", "),
+                      })}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="rl-fade-up rl-d1">
               <h1 className="text-3xl font-black">
                 {t("portal.welcome", { name: player.name })}
@@ -661,6 +694,59 @@ export default async function PortalPage() {
             </div>
           </div>
         </section>
+
+                <div className="grid gap-12 lg:grid-cols-2">
+          <section className="space-y-4">
+            <SectionTitle id="birthdays">{t("bday.title")}</SectionTitle>
+            <div className={panel}>
+              {birthdayToday.length + nextBirthdays.length === 0 ? (
+                <p className="text-neutral-400">
+                  {t("bday.none")} {t("bday.addYours")}
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {[...birthdayToday, ...nextBirthdays].map((b) => (
+                    <div key={b.id} className="flex items-center gap-3">
+                      <PlayerPhoto
+                        player={b}
+                        className="h-10 w-10 shrink-0 rounded-full text-sm"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">
+                          <span className="text-red-500">{b.number}</span> {b.name}
+                        </div>
+                        <div className="text-xs text-neutral-400">
+                          {formatDayMonth(b.birthday, lang)}
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                          b.days === 0 ? "bg-gold text-neutral-950" : "bg-white/10"
+                        }`}
+                      >
+                        {b.days === 0
+                          ? "🎂"
+                          : b.days === 1
+                          ? t("bday.tomorrow")
+                          : t("bday.inDays", { n: b.days })}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="space-y-4">
+            <SectionTitle id="info">{t("info.title")}</SectionTitle>
+            <div className={panel}>
+              <p className="text-sm text-neutral-300">{t("info.intro")}</p>
+              <div className="mt-4">
+                <MyInfoForm birthday={myInfo?.birthday ?? ""} phone={myInfo?.phone ?? ""} />
+              </div>
+            </div>
+          </section>
+        </div>
         
         <div className="grid gap-12 lg:grid-cols-2">
           <section className="space-y-4">
