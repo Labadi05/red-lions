@@ -3,6 +3,7 @@ import db from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { TYPES, formatWhen, nowInJinzhou } from "@/lib/format";
 import TeamSplitter from "./TeamSplitter";
+import { getUnavailableMap } from "@/lib/availability";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,12 @@ export default async function AdminTeamsPage({ searchParams }) {
        ORDER BY CAST(p.number AS INTEGER)`
     )
     .all(eventId ?? 0);
+
+      const eventRow = eventId
+    ? db.prepare("SELECT starts_at FROM events WHERE id = ?").get(eventId)
+    : null;
+     const away = getUnavailableMap((eventRow?.starts_at ?? nowInJinzhou()).slice(0, 10));
+     const playersWithAway = players.map((p) => ({ ...p, away: away[p.id]?.kind ?? null }));
 
   const pill = (active) =>
     `rounded-full border px-4 py-1.5 text-sm ${
@@ -57,7 +64,7 @@ export default async function AdminTeamsPage({ searchParams }) {
         </div>
 
         <div className="mt-6">
-          <TeamSplitter key={eventId ?? "none"} players={players} hasEvent={Boolean(eventId)} />
+          <TeamSplitter key={eventId ?? "none"} players={playersWithAway} hasEvent={Boolean(eventId)} />
         </div>
       </div>
     </main>

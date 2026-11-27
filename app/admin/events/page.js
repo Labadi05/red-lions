@@ -6,6 +6,8 @@ import EventForm from "./EventForm";
 import CopyButton from "../news/CopyButton";
 import { deleteEvent } from "./actions";
 import MotmButton from "./MotmButton";
+import { getUnavailableByNumber } from "@/lib/availability";
+import { AWAY_KINDS } from "@/lib/availabilityKinds";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +29,9 @@ function EventCard({ e }) {
     .all(e.id);
 
   const count = (s) => rows.filter((r) => r.status === s).length;
-  const noReply = rows.filter((r) => !r.status).length;
-  const t = TYPES[e.type];
+  const away = getUnavailableByNumber(e.starts_at.slice(0, 10));
+  const noReply = rows.filter((r) => !r.status && !away[r.number]).length;
+  const awayCount = rows.filter((r) => !r.status && away[r.number]).length;  const t = TYPES[e.type];
 
     const motmPoll = db
     .prepare("SELECT id FROM polls WHERE event_id = ? AND kind = 'motm'")
@@ -59,7 +62,7 @@ function EventCard({ e }) {
 
       <p className="mt-3 text-sm text-neutral-300">
         ✅ {count("yes")} · ❓ {count("maybe")} · ❌ {count("no")} · No reply {noReply}
-      </p>
+        {awayCount > 0 ? ` · 🤕 ${awayCount} unavailable` : ""}      </p>
       <details className="mt-2">
         <summary className="cursor-pointer text-xs text-neutral-400 hover:text-white">
           See who answered
@@ -68,8 +71,11 @@ function EventCard({ e }) {
           {rows.map((r) => (
             <li key={r.number} className="text-neutral-300">
               <span className="text-red-500">{r.number}</span> {r.name} —{" "}
-              {r.status ? `${STATUS[r.status].icon} ${STATUS[r.status].label}` : "No reply"}
-              {r.reason ? <span className="text-neutral-500"> ({r.reason})</span> : null}
+              {r.status
+                ? `${STATUS[r.status].icon} ${STATUS[r.status].label}`
+                : away[r.number]
+                ? `${AWAY_KINDS[away[r.number].kind].icon} Unavailable (${AWAY_KINDS[away[r.number].kind].label.toLowerCase()})`
+                : "No reply"}              {r.reason ? <span className="text-neutral-500"> ({r.reason})</span> : null}
             </li>
           ))}
         </ul>

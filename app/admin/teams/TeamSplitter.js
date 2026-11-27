@@ -5,6 +5,7 @@ import { POSITIONS } from "@/lib/positions";
 import TeamCards, { TEAMS } from "@/components/TeamCards";
 import CopyButton from "../news/CopyButton";
 import { postTeams } from "./actions";
+import { AWAY_KINDS } from "@/lib/availabilityKinds"
 
 const SHORT = { Goalkeeper: "GK", Defender: "DEF", Midfielder: "MID", Forward: "FWD" };
 const STATUS_ICON = { yes: "✅", maybe: "❓", no: "❌" };
@@ -175,8 +176,8 @@ export default function TeamSplitter({ players, hasEvent }) {
             >
               <span className="w-7 font-black text-red-600">{p.number}</span>
               <span className="min-w-[6rem] flex-1">
-                {p.name} {p.status ? STATUS_ICON[p.status] : ""}
-              </span>
+                {p.name}{" "}
+                {p.away ? AWAY_KINDS[p.away].icon : p.status ? STATUS_ICON[p.status] : ""}              </span>
 
               <select
                 value={positions[p.id]}

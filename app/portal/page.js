@@ -21,6 +21,10 @@ import { setAttendance, vote, claimPaid } from "./actions";
 import VoteForm from "@/components/portal/VoteForm";
 import BoardSvg from "@/components/tactics/BoardSvg";
 import { CATEGORIES as TACTIC_CATEGORIES, cleanBoard } from "@/lib/tacticsData";
+import AvailabilityForm from "@/components/portal/AvailabilityForm";
+import { getMyAvailability } from "@/lib/availability";
+import { AWAY_KINDS } from "@/lib/availabilityKinds";
+import { endAvailability } from "./availability-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -135,6 +139,7 @@ export default async function PortalPage() {
   const tacticByEvent = Object.fromEntries(
     tactics.filter((x) => x.event_id).map((x) => [x.event_id, x])
   );
+  const myAvail = getMyAvailability(session.uid);
 
   const teamLabels = {
     teams: [t("teams.red"), t("teams.green"), t("teams.white"), t("teams.gold")],
@@ -612,6 +617,48 @@ export default async function PortalPage() {
                 </div>
               </Link>
             ))}
+          </div>
+        </section>
+
+                <section className="space-y-4">
+          <SectionTitle id="availability">{t("avail.title")}</SectionTitle>
+          <div className={panel}>
+            <p className="text-sm text-neutral-300">{t("avail.intro")}</p>
+
+            <div className="mt-4">
+              <AvailabilityForm today={today} />
+            </div>
+
+            <div className="mt-6">
+              <p className="text-xs uppercase text-neutral-500">{t("avail.current")}</p>
+              {myAvail.length === 0 ? (
+                <p className="mt-2 text-sm text-neutral-400">{t("avail.none")}</p>
+              ) : (
+                <div className="mt-2 space-y-2">
+                  {myAvail.map((a) => (
+                    <div
+                      key={a.id}
+                      className="flex flex-wrap items-center gap-3 rounded-lg border border-[#1c3a29] bg-[#050d08] px-4 py-3 text-sm"
+                    >
+                      <span className="text-xl">{AWAY_KINDS[a.kind].icon}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">{t(`avail.kind.${a.kind}`)}</div>
+                        <div className="text-xs text-neutral-400" dir="ltr">
+                          {a.start_date} → {a.end_date ?? t("avail.open")}
+                        </div>
+                        {a.note && <div className="mt-1 text-xs text-neutral-400">{a.note}</div>}
+                      </div>
+                      <form action={endAvailability}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <button className="rounded-lg border border-neutral-600 px-3 py-1 text-xs hover:border-gold">
+                          {a.start_date <= today ? t("avail.back") : t("avail.remove")}
+                        </button>
+                      </form>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </section>
         

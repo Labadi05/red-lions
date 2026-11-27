@@ -37,7 +37,12 @@ export default async function RootLayout({ children }) {
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={lang} dir={dir} className={`${geistSans.variable} ${cairo.variable}`}>
+   <html
+      lang={lang}
+      dir={dir}
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${cairo.variable}`}
+    >
       <body className="min-h-screen antialiased">
         <I18nProvider lang={lang} dict={getDictionary(lang)}>
           <LanguageSwitch lang={lang} />

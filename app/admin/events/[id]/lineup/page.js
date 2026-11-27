@@ -4,6 +4,7 @@ import db from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { formatWhen } from "@/lib/format";
 import LineupForm from "./LineupForm";
+import { getUnavailableMap } from "@/lib/availability"
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,9 @@ export default async function LineupPage({ params }) {
        ORDER BY CAST(p.number AS INTEGER)`
     )
     .all(event.id);
+
+      const away = getUnavailableMap(event.starts_at.slice(0, 10));
+      const playersWithAway = players.map((p) => ({ ...p, away: away[p.id]?.kind ?? null }));
 
   return (
     <main className="min-h-screen bg-neutral-950 px-6 py-12 text-white">
@@ -50,7 +54,7 @@ export default async function LineupPage({ params }) {
               bench: event.bench,
               lineup_published: event.lineup_published,
             }}
-            players={players}
+            players={playersWithAway}
           />
         </div>
       </div>

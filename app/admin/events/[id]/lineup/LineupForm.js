@@ -5,6 +5,7 @@ import Pitch from "@/components/Pitch";
 import CopyButton from "../../../news/CopyButton";
 import { FORMATIONS, slotCount, slotLabel } from "@/lib/formations";
 import { saveLineup } from "./actions";
+import { AWAY_KINDS } from "@/lib/availabilityKinds"
 
 const ICON = { yes: "✅", maybe: "❓", no: "❌" };
 const field =
@@ -46,8 +47,8 @@ export default function LineupForm({ event, players }) {
     setBench((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
-  const label = (p) => `${p.number} · ${p.name} ${p.status ? ICON[p.status] : ""}`;
-
+  const label = (p) =>
+    `${p.number} · ${p.name} ${p.away ? AWAY_KINDS[p.away].icon : p.status ? ICON[p.status] : ""}`;
   return (
     <form action={formAction} className="grid gap-8 md:grid-cols-2">
       <input type="hidden" name="eventId" value={event.id} />

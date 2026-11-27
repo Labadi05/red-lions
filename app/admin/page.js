@@ -72,6 +72,10 @@ export default async function AdminPage({ searchParams }) {
             🔀 Teams
           </Link>
 
+          <Link href="/admin/availability" className={linkStyle}>
+            📅 Availability
+          </Link>
+
                     <Link href="/admin/tactics" className={linkStyle}>
             🧠 Tactics
           </Link>
