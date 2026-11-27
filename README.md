@@ -45,6 +45,7 @@ Each player has an individual account created by the captain.
 - **Gallery**: includes the players-only photos and clips.
 -  **Phone notifications**: players can turn on alerts for new announcements, events and schedule changes, polls, lineups, messages and tasks, payments and replies to their suggestions. Alerts never include private amounts.
 - **Tactics**: the captain's formations, set pieces and plays, with arrows, notes and step-by-step animation (Play button), plus a tactic attached to the next match.
+- **Availability**: players mark themselves injured or away for a period; the captain is alerted and those players count as unavailable on planning screens, with excused absences kept out of their attendance rate.
 
 ## Captain's dashboard
 
@@ -66,6 +67,7 @@ Each player has an individual account created by the captain.
 - **Security log**: failed login attempts from the last 7 days.
 - **Notify**: send a custom alert to everyone or selected players, and see how many players have notifications on.
 - **Tactics board**: build formations and plays on a pitch (drag players, arrows, text, undo/redo, animated steps), attach them to a match, save as an image for WeChat, and show them to players.
+- **Availability**: see who is injured or away now and coming up, add or remove entries, and see unavailable players on events, lineups and teams.
 
 ## Security and privacy
 
@@ -85,6 +87,7 @@ Each player has an individual account created by the captain.
 - [sharp](https://sharp.pixelplumbing.com/) for image processing
 - [bcryptjs](https://github.com/dcodeIO/bcrypt.js) and [jose](https://github.com/panva/jose) for authentication
 - Fonts through `next/font` (Geist, and Cairo for Arabic), served from the site itself
+
 
 ## Getting started
 
@@ -130,7 +133,6 @@ All wording for the public site and the players' portal lives in plain text file
 
 To fix a sentence, edit its line in the matching file. Content typed by the captain (news, event titles, messages) is shown exactly as written.
 
-
 <<<<<<< HEAD
 ```
 app/
@@ -160,4 +162,4 @@ Built for a team in mainland China: the site avoids Google-dependent services, a
 
 ## Author
 
-Built by the Red Lions captain, 
+Built by ME , the Red Lions Captain, 
