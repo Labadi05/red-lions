@@ -70,6 +70,7 @@ Each player has an individual account created by the captain.
 - **Tactics board**: build formations and plays on a pitch (drag players, arrows, text, undo/redo, animated steps), attach them to a match, save as an image for WeChat, and show them to players.
 - **Availability**: see who is injured or away now and coming up, add or remove entries, and see unavailable players on events, lineups and teams.
 - **Player info**: every player's birthday and phone number (call and WhatsApp buttons, copy all numbers), upcoming birthdays, and an optional "birthday today" phone alert.
+- **Backups**: the whole database is backed up automatically once a day (the newest 14 are kept in `data/backups/`). The captain can also press "Back up now" and download any backup to their own computer.
 
 ## Security and privacy
 
@@ -80,6 +81,7 @@ Each player has an individual account created by the captain.
 - Players-only photos and clips are only served to logged-in users.
 - Uploaded photos are re-encoded and stripped of hidden metadata such as location. Uploaded videos are checked by their real file type and size.
 - Private data is only shown to the people it belongs to: payments and attendance records to the player and the captain, messages to their recipients, and votes in man-of-the-match polls to nobody.
+- Backups contain all player data, so the backup page and downloads are for the captain only. Players have no access to them.
 
 ## Tech stack
 
@@ -135,28 +137,15 @@ All wording for the public site and the players' portal lives in plain text file
 
 To fix a sentence, edit its line in the matching file. Content typed by the captain (news, event titles, messages) is shown exactly as written.
 
-<<<<<<< HEAD
-```
-app/
-  admin/          captain's dashboard (accounts, squad, news, events, lineups, stats,
-                  check-in, polls, messages, feedback, money, teams, gallery, site info)
-  portal/         players' portal and inbox
-  login/          login page and actions
-  about/ contact/ fixtures/ gallery/ news/ squad/ stats/    public pages
-  api/            clip upload endpoint
-  clip/ media/ player-photo/                                protected file routes
-components/       shared UI (logo, pitch, player photo, team cards, language switch)
-lib/              database, sessions, access checks, login protection, i18n, helpers
-public/           logo and icons
-data/             SQLite database and uploads (not committed)
+
 ```
 
 ## Running in production
 
-- The site needs a Node.js server with a **persistent disk**: the database (`data/redlions.db`) and all uploads (`data/uploads/`) live in the `data` folder, so back it up regularly.
-- Serve it over **HTTPS** (session cookies are marked secure in production) and make the reverse proxy forward the visitor's address in `X-Forwarded-For`, which the login protection relies on.
+- The site needs a Node.js server with a **persistent disk**: the database (`data/redlions.db`) and all uploads (`data/uploads/`) live in the `data` folder.
+- **Backups**: the database is copied to `data/backups/` every day and the newest 14 are kept. These copies sit on the same disk as the site, so the captain should also download one from the dashboard (`/admin/backup`) from time to time and keep it somewhere else. Uploaded photos and clips are not part of these backups yet.
 - Set `SESSION_SECRET` and `ADMIN_PASSWORD` as environment variables on the server.
-=======
+
 
 ## Notes
 
