@@ -28,12 +28,13 @@ import { endAvailability } from "./availability-actions";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import MyInfoForm from "@/components/portal/MyInfoForm";
 import { getBirthdays } from "@/lib/birthdays";
-
+import AttendanceList from "@/components/portal/AttendanceList";
 
 export const dynamic = "force-dynamic";
 
 const panel = "rounded-2xl border border-[#1c3a29] bg-[#0a1810] p-5";
-const ringColor = (rate) => (rate >= 80 ? "#34d399" : rate >= 50 ? "#facc15" : "#f87171");
+const ringColor = (rate) =>
+  rate >= 80 ? "#34d399" : rate >= 50 ? "#facc15" : "#f87171";
 
 function PitchLines() {
   return (
@@ -78,7 +79,7 @@ export default async function PortalPage() {
     .prepare(
       `SELECT u.username, u.role, p.id AS player_id, p.name, p.number, p.position, p.photo, p.is_captain
        FROM users u LEFT JOIN players p ON p.id = u.player_id
-       WHERE u.id = ?`
+       WHERE u.id = ?`,
     )
     .get(session.uid);
 
@@ -91,7 +92,7 @@ export default async function PortalPage() {
         .prepare(
           `SELECT COALESCE(SUM(played), 0) AS apps, COALESCE(SUM(goals), 0) AS goals,
                   COALESCE(SUM(assists), 0) AS assists, COALESCE(SUM(motm), 0) AS motm
-           FROM match_stats WHERE player_id = ?`
+           FROM match_stats WHERE player_id = ?`,
         )
         .get(me.player_id)
     : { apps: 0, goals: 0, assists: 0, motm: 0 };
@@ -106,7 +107,7 @@ export default async function PortalPage() {
        FROM events e
        LEFT JOIN attendance a ON a.event_id = e.id AND a.user_id = ?
        WHERE e.starts_at >= ?
-       ORDER BY e.starts_at ASC`
+       ORDER BY e.starts_at ASC`,
     )
     .all(session.uid, nowInJinzhou());
   const next = events[0] ?? null;
@@ -119,7 +120,10 @@ export default async function PortalPage() {
   ];
   const pollsToVote = allPolls.filter((p) => !p.closed && !p.myVote).length;
   const eventTitles = Object.fromEntries(
-    db.prepare("SELECT id, title FROM events").all().map((e) => [e.id, e.title])
+    db
+      .prepare("SELECT id, title FROM events")
+      .all()
+      .map((e) => [e.id, e.title]),
   );
 
   const unread = getUnreadCount(session.uid);
@@ -129,19 +133,22 @@ export default async function PortalPage() {
   const today = nowInJinzhou().slice(0, 10);
 
   const playersById = Object.fromEntries(
-    db.prepare("SELECT id, number, name FROM players").all().map((p) => [p.id, p])
+    db
+      .prepare("SELECT id, number, name FROM players")
+      .all()
+      .map((p) => [p.id, p]),
   );
 
-    const tacticRows = db
+  const tacticRows = db
     .prepare(
-      "SELECT id, title, category, event_id, data FROM tactics WHERE published = 1 ORDER BY id DESC LIMIT 30"
+      "SELECT id, title, category, event_id, data FROM tactics WHERE published = 1 ORDER BY id DESC LIMIT 30",
     )
     .all();
   const tactics = tacticRows
     .map((r) => ({ ...r, board: cleanBoard(r.data) }))
     .filter((r) => r.board);
   const tacticByEvent = Object.fromEntries(
-    tactics.filter((x) => x.event_id).map((x) => [x.event_id, x])
+    tactics.filter((x) => x.event_id).map((x) => [x.event_id, x]),
   );
   const myAvail = getMyAvailability(session.uid);
 
@@ -149,11 +156,18 @@ export default async function PortalPage() {
   const birthdayToday = birthdays.filter((b) => b.days === 0);
   const nextBirthdays = birthdays.filter((b) => b.days > 0).slice(0, 5);
   const myInfo = me.player_id
-    ? db.prepare("SELECT birthday, phone FROM players WHERE id = ?").get(me.player_id)
+    ? db
+        .prepare("SELECT birthday, phone FROM players WHERE id = ?")
+        .get(me.player_id)
     : null;
 
   const teamLabels = {
-    teams: [t("teams.red"), t("teams.green"), t("teams.white"), t("teams.gold")],
+    teams: [
+      t("teams.red"),
+      t("teams.green"),
+      t("teams.white"),
+      t("teams.gold"),
+    ],
     shootingOrder: t("teams.shootingOrder"),
     short: {
       Goalkeeper: t("pos.short.Goalkeeper"),
@@ -202,8 +216,8 @@ export default async function PortalPage() {
               e.my_status === value
                 ? "border-red-600 bg-red-600 text-white"
                 : light
-                ? "border-neutral-500 text-neutral-800 hover:border-red-600"
-                : "border-neutral-700 hover:border-red-600"
+                  ? "border-neutral-500 text-neutral-800 hover:border-red-600"
+                  : "border-neutral-700 hover:border-red-600"
             }`}
           >
             {label}
@@ -230,7 +244,9 @@ export default async function PortalPage() {
               <span className="text-neutral-500">{t("portal.bench")} </span>
               {JSON.parse(e.bench)
                 .map((id) =>
-                  playersById[id] ? `${playersById[id].number} ${playersById[id].name}` : null
+                  playersById[id]
+                    ? `${playersById[id].number} ${playersById[id].name}`
+                    : null,
                 )
                 .filter(Boolean)
                 .join(" · ")}
@@ -271,7 +287,10 @@ export default async function PortalPage() {
       href: "/portal/inbox",
       label: t("portal.dial.inbox"),
       body: (
-        <span className={`text-2xl font-black ${unread > 0 ? "text-red-400" : ""}`} dir="ltr">
+        <span
+          className={`text-2xl font-black ${unread > 0 ? "text-red-400" : ""}`}
+          dir="ltr"
+        >
           {unread}
         </span>
       ),
@@ -280,7 +299,10 @@ export default async function PortalPage() {
       href: "#polls",
       label: t("portal.dial.polls"),
       body: (
-        <span className={`text-2xl font-black ${pollsToVote > 0 ? "text-gold" : ""}`} dir="ltr">
+        <span
+          className={`text-2xl font-black ${pollsToVote > 0 ? "text-gold" : ""}`}
+          dir="ltr"
+        >
           {pollsToVote}
         </span>
       ),
@@ -337,7 +359,9 @@ export default async function PortalPage() {
                   : "text-neutral-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              {unread > 0 ? t("portal.inboxNew", { n: unread }) : t("portal.inbox")}
+              {unread > 0
+                ? t("portal.inboxNew", { n: unread })
+                : t("portal.inbox")}
             </Link>
           </nav>
         </div>
@@ -360,7 +384,9 @@ export default async function PortalPage() {
             <PlayerCard
               player={player}
               number={me.number}
-              position={me.position ? t(`pos.${me.position}`) : t("portal.teamMember")}
+              position={
+                me.position ? t(`pos.${me.position}`) : t("portal.teamMember")
+              }
               isCaptain={me.is_captain === 1}
               stats={pstats}
               labels={cardLabels}
@@ -368,7 +394,7 @@ export default async function PortalPage() {
           </div>
 
           <div className="min-w-0">
-                        {birthdayToday.length > 0 && (
+            {birthdayToday.length > 0 && (
               <div className="rl-fade-up mb-5 flex items-center gap-4 rounded-2xl border border-gold/60 bg-gradient-to-r from-[#3a2a05] to-[#0a1810] px-5 py-4">
                 <span className="rl-float text-4xl">🎂</span>
                 <div className="space-y-1">
@@ -377,7 +403,8 @@ export default async function PortalPage() {
                       {t("bday.todayYou", { name: player.name })}
                     </p>
                   )}
-                  {birthdayToday.filter((b) => b.id !== me.player_id).length > 0 && (
+                  {birthdayToday.filter((b) => b.id !== me.player_id).length >
+                    0 && (
                     <p className="font-semibold">
                       {t("bday.today", {
                         names: birthdayToday
@@ -413,18 +440,23 @@ export default async function PortalPage() {
                       <div className="p-6 pb-5">
                         <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-neutral-500">
                           <span>
-                            {TYPES[next.type].icon} {t(`portal.type.${next.type}`)}
+                            {TYPES[next.type].icon}{" "}
+                            {t(`portal.type.${next.type}`)}
                           </span>
                           <span className="rounded-full bg-red-600 px-2 py-0.5 text-white">
                             {t("portal.nextUp")}
                           </span>
                         </div>
-                        <h3 className="mt-3 text-2xl font-black leading-tight">{next.title}</h3>
+                        <h3 className="mt-3 text-2xl font-black leading-tight">
+                          {next.title}
+                        </h3>
                         <p className="mt-1 font-semibold text-neutral-700">
                           {formatWhen(next.starts_at, lang)}
                         </p>
                         {next.location && (
-                          <p className="text-sm text-neutral-600">📍 {next.location}</p>
+                          <p className="text-sm text-neutral-600">
+                            📍 {next.location}
+                          </p>
                         )}
                         {next.notes && (
                           <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-600">
@@ -443,14 +475,18 @@ export default async function PortalPage() {
                       </div>
                     </div>
                   </div>
-                  {lineup(next) && <div className={`${panel} mt-4`}>{lineup(next)}</div>}
-                    {tacticByEvent[next.id] && (
+                  {lineup(next) && (
+                    <div className={`${panel} mt-4`}>{lineup(next)}</div>
+                  )}
+                  {tacticByEvent[next.id] && (
                     <Link
                       href={`/portal/tactics/${tacticByEvent[next.id].id}`}
                       className="mt-4 flex items-center gap-3 rounded-2xl border border-gold/60 bg-[#0a1810] px-4 py-3 text-sm font-semibold hover:bg-[#12301f]"
                     >
                       🧠 {t("portal.tacticFor")}:{" "}
-                      <span className="text-gold">{tacticByEvent[next.id].title}</span>
+                      <span className="text-gold">
+                        {tacticByEvent[next.id].title}
+                      </span>
                     </Link>
                   )}
                 </>
@@ -472,7 +508,9 @@ export default async function PortalPage() {
                     className="rl-tile flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#1c3a29] bg-[#0a1810] px-3 py-4 text-center hover:border-gold"
                   >
                     {d.body}
-                    <span className="text-xs font-semibold text-neutral-300">{d.label}</span>
+                    <span className="text-xs font-semibold text-neutral-300">
+                      {d.label}
+                    </span>
                   </Tag>
                 );
               })}
@@ -499,20 +537,28 @@ export default async function PortalPage() {
                   <span className="text-xl">{TYPES[e.type].icon}</span>
                   <span className="text-lg font-bold">{e.title}</span>
                 </div>
-                <p className="mt-1 text-sm text-neutral-300">{formatWhen(e.starts_at, lang)}</p>
-                {e.location && <p className="text-sm text-neutral-400">📍 {e.location}</p>}
+                <p className="mt-1 text-sm text-neutral-300">
+                  {formatWhen(e.starts_at, lang)}
+                </p>
+                {e.location && (
+                  <p className="text-sm text-neutral-400">📍 {e.location}</p>
+                )}
                 {e.notes && (
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-300">{e.notes}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-300">
+                    {e.notes}
+                  </p>
                 )}
                 <div className="mt-4">{rsvp(e)}</div>
                 {lineup(e)}
-                   {tacticByEvent[e.id] && (
+                {tacticByEvent[e.id] && (
                   <Link
                     href={`/portal/tactics/${tacticByEvent[e.id].id}`}
                     className="mt-4 flex items-center gap-2 rounded-xl border border-gold/60 px-4 py-2.5 text-sm font-semibold hover:bg-[#12301f]"
                   >
                     🧠 {t("portal.tacticFor")}:{" "}
-                    <span className="text-gold">{tacticByEvent[e.id].title}</span>
+                    <span className="text-gold">
+                      {tacticByEvent[e.id].title}
+                    </span>
                   </Link>
                 )}
               </div>
@@ -520,14 +566,20 @@ export default async function PortalPage() {
           </div>
         </section>
 
-               <section className="space-y-4">
+        <section className="space-y-4">
           <SectionTitle id="polls">{t("portal.polls")}</SectionTitle>
-          {polls.length === 0 && <p className="text-neutral-400">{t("portal.noPolls")}</p>}
+          {polls.length === 0 && (
+            <p className="text-neutral-400">{t("portal.noPolls")}</p>
+          )}
           <div className="grid gap-4 lg:grid-cols-2">
             {polls.map((poll) => {
               const question =
-                poll.kind === "motm" && poll.event_id && eventTitles[poll.event_id]
-                  ? t("portal.motmQuestion", { title: eventTitles[poll.event_id] })
+                poll.kind === "motm" &&
+                poll.event_id &&
+                eventTitles[poll.event_id]
+                  ? t("portal.motmQuestion", {
+                      title: eventTitles[poll.event_id],
+                    })
                   : poll.question;
               const myOption = poll.options.find((o) => o.id === poll.myVote);
 
@@ -545,8 +597,10 @@ export default async function PortalPage() {
                       {poll.closed
                         ? t("portal.closed")
                         : poll.closes_at
-                        ? t("portal.voteBefore", { when: formatWhen(poll.closes_at, lang) })
-                        : t("portal.open")}
+                          ? t("portal.voteBefore", {
+                              when: formatWhen(poll.closes_at, lang),
+                            })
+                          : t("portal.open")}
                     </span>
                   </div>
 
@@ -559,34 +613,48 @@ export default async function PortalPage() {
                         options={poll.options.map((o) => ({
                           id: o.id,
                           label: o.label,
-                          disabled: poll.kind === "motm" && o.player_id === me.player_id,
+                          disabled:
+                            poll.kind === "motm" &&
+                            o.player_id === me.player_id,
                         }))}
                       />
-                      <p className="mt-2 text-xs text-neutral-400">{t("portal.voteOnce")}</p>
+                      <p className="mt-2 text-xs text-neutral-400">
+                        {t("portal.voteOnce")}
+                      </p>
                     </>
                   )}
 
                   {/* Voted: the choice is locked */}
                   {myOption && (
                     <p className="mt-3 text-sm">
-                      <span className="text-neutral-400">{t("portal.yourVote")}: </span>
-                      <span className="font-bold text-gold">{myOption.label}</span>
+                      <span className="text-neutral-400">
+                        {t("portal.yourVote")}:{" "}
+                      </span>
+                      <span className="font-bold text-gold">
+                        {myOption.label}
+                      </span>
                     </p>
                   )}
                   {!poll.closed && poll.myVote && (
-                    <p className="mt-1 text-xs text-neutral-400">{t("portal.voteFinal")}</p>
+                    <p className="mt-1 text-xs text-neutral-400">
+                      {t("portal.voteFinal")}
+                    </p>
                   )}
 
                   {/* Results: after voting, or once the poll has closed */}
                   {(poll.closed || poll.myVote) && (
                     <div className="mt-4 space-y-3">
                       {poll.options.map((o) => {
-                        const pct = poll.total ? Math.round((100 * o.count) / poll.total) : 0;
+                        const pct = poll.total
+                          ? Math.round((100 * o.count) / poll.total)
+                          : 0;
                         const mine = o.id === poll.myVote;
                         return (
                           <div key={o.id}>
                             <div className="flex items-center justify-between text-sm">
-                              <span className={mine ? "font-bold text-gold" : ""}>
+                              <span
+                                className={mine ? "font-bold text-gold" : ""}
+                              >
                                 {mine ? "✓ " : ""}
                                 {o.label}
                               </span>
@@ -617,8 +685,8 @@ export default async function PortalPage() {
             })}
           </div>
         </section>
-        
-                <section className="space-y-4">
+
+        <section className="space-y-4">
           <SectionTitle id="tactics">{t("portal.tactics")}</SectionTitle>
           {tactics.length === 0 && (
             <p className="text-neutral-400">{t("portal.tacticsEmpty")}</p>
@@ -640,7 +708,8 @@ export default async function PortalPage() {
                 <div className="min-w-0">
                   <div className="font-bold">{x.title}</div>
                   <div className="mt-1 text-xs text-neutral-400">
-                    {TACTIC_CATEGORIES[x.category]?.icon} {t(`tactic.cat.${x.category}`)}
+                    {TACTIC_CATEGORIES[x.category]?.icon}{" "}
+                    {t(`tactic.cat.${x.category}`)}
                   </div>
                   {x.board.frames.length > 1 && (
                     <div className="mt-1 text-xs font-semibold text-gold">
@@ -653,7 +722,7 @@ export default async function PortalPage() {
           </div>
         </section>
 
-                <section className="space-y-4">
+        <section className="space-y-4">
           <SectionTitle id="availability">{t("avail.title")}</SectionTitle>
           <div className={panel}>
             <p className="text-sm text-neutral-300">{t("avail.intro")}</p>
@@ -663,9 +732,13 @@ export default async function PortalPage() {
             </div>
 
             <div className="mt-6">
-              <p className="text-xs uppercase text-neutral-500">{t("avail.current")}</p>
+              <p className="text-xs uppercase text-neutral-500">
+                {t("avail.current")}
+              </p>
               {myAvail.length === 0 ? (
-                <p className="mt-2 text-sm text-neutral-400">{t("avail.none")}</p>
+                <p className="mt-2 text-sm text-neutral-400">
+                  {t("avail.none")}
+                </p>
               ) : (
                 <div className="mt-2 space-y-2">
                   {myAvail.map((a) => (
@@ -675,16 +748,24 @@ export default async function PortalPage() {
                     >
                       <span className="text-xl">{AWAY_KINDS[a.kind].icon}</span>
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold">{t(`avail.kind.${a.kind}`)}</div>
+                        <div className="font-semibold">
+                          {t(`avail.kind.${a.kind}`)}
+                        </div>
                         <div className="text-xs text-neutral-400" dir="ltr">
                           {a.start_date} → {a.end_date ?? t("avail.open")}
                         </div>
-                        {a.note && <div className="mt-1 text-xs text-neutral-400">{a.note}</div>}
+                        {a.note && (
+                          <div className="mt-1 text-xs text-neutral-400">
+                            {a.note}
+                          </div>
+                        )}
                       </div>
                       <form action={endAvailability}>
                         <input type="hidden" name="id" value={a.id} />
                         <button className="rounded-lg border border-neutral-600 px-3 py-1 text-xs hover:border-gold">
-                          {a.start_date <= today ? t("avail.back") : t("avail.remove")}
+                          {a.start_date <= today
+                            ? t("avail.back")
+                            : t("avail.remove")}
                         </button>
                       </form>
                     </div>
@@ -695,7 +776,7 @@ export default async function PortalPage() {
           </div>
         </section>
 
-                <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid gap-12 lg:grid-cols-2">
           <section className="space-y-4">
             <SectionTitle id="birthdays">{t("bday.title")}</SectionTitle>
             <div className={panel}>
@@ -713,7 +794,8 @@ export default async function PortalPage() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">
-                          <span className="text-red-500">{b.number}</span> {b.name}
+                          <span className="text-red-500">{b.number}</span>{" "}
+                          {b.name}
                         </div>
                         <div className="text-xs text-neutral-400">
                           {formatDayMonth(b.birthday, lang)}
@@ -721,14 +803,16 @@ export default async function PortalPage() {
                       </div>
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                          b.days === 0 ? "bg-gold text-neutral-950" : "bg-white/10"
+                          b.days === 0
+                            ? "bg-gold text-neutral-950"
+                            : "bg-white/10"
                         }`}
                       >
                         {b.days === 0
                           ? "🎂"
                           : b.days === 1
-                          ? t("bday.tomorrow")
-                          : t("bday.inDays", { n: b.days })}
+                            ? t("bday.tomorrow")
+                            : t("bday.inDays", { n: b.days })}
                       </span>
                     </div>
                   ))}
@@ -742,18 +826,25 @@ export default async function PortalPage() {
             <div className={panel}>
               <p className="text-sm text-neutral-300">{t("info.intro")}</p>
               <div className="mt-4">
-                <MyInfoForm birthday={myInfo?.birthday ?? ""} phone={myInfo?.phone ?? ""} />
+                <MyInfoForm
+                  birthday={myInfo?.birthday ?? ""}
+                  phone={myInfo?.phone ?? ""}
+                />
               </div>
             </div>
           </section>
         </div>
-        
+
         <div className="grid gap-12 lg:grid-cols-2">
           <section className="space-y-4">
-            <SectionTitle id="attendance">{t("portal.attendance")}</SectionTitle>
+            <SectionTitle id="attendance">
+              {t("portal.attendance")}
+            </SectionTitle>
             <div className={panel}>
               {!mine.summary ? (
-                <p className="text-neutral-400">{t("portal.attendanceEmpty")}</p>
+                <p className="text-neutral-400">
+                  {t("portal.attendanceEmpty")}
+                </p>
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-6">
@@ -790,34 +881,22 @@ export default async function PortalPage() {
                         >
                           {mine.summary.no_shows}
                         </div>
-                        <div className="text-[11px] text-neutral-400">{t("portal.noShows")}</div>
+                        <div className="text-[11px] text-neutral-400">
+                          {t("portal.noShows")}
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-5 space-y-2">
-                    {mine.history.map((h, i) => (
-                      <div key={i} className="flex items-center gap-3 text-sm">
-                        <span>{TYPES[h.type].icon}</span>
-                        <span className="flex-1 truncate">{h.title}</span>
-                        <span className="text-xs text-neutral-500">
-                          {formatWhen(h.starts_at, lang)}
-                        </span>
-                        <span className="text-xs text-neutral-500">
-                          {said[h.status] ?? t("portal.noReply")}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            h.attended
-                              ? "bg-green-900 text-green-300"
-                              : "bg-red-900 text-red-300"
-                          }`}
-                        >
-                          {h.attended ? t("portal.came") : t("portal.missed")}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                  <AttendanceList
+                    items={mine.history.map((h) => ({
+                      icon: TYPES[h.type].icon,
+                      title: h.title,
+                      when: formatWhen(h.starts_at, lang),
+                      said: said[h.status] ?? t("portal.noReply"),
+                      attended: !!h.attended,
+                    }))}
+                  />
                 </>
               )}
             </div>
@@ -834,12 +913,16 @@ export default async function PortalPage() {
                     <div className="text-4xl font-black text-red-400" dir="ltr">
                       {formatMoney(money.outstanding)}
                     </div>
-                    <div className="pb-1 text-sm text-neutral-400">{t("portal.toPay")}</div>
+                    <div className="pb-1 text-sm text-neutral-400">
+                      {t("portal.toPay")}
+                    </div>
                   </div>
 
                   {payInfo && (
                     <p className="mt-3 whitespace-pre-wrap rounded-lg border border-[#1c3a29] bg-[#050d08] p-3 text-sm text-neutral-300">
-                      <span className="text-neutral-500">{t("portal.howToPay")} </span>
+                      <span className="text-neutral-500">
+                        {t("portal.howToPay")}{" "}
+                      </span>
                       {payInfo}
                     </p>
                   )}
@@ -851,7 +934,9 @@ export default async function PortalPage() {
                         className="rounded-lg border border-[#1c3a29] bg-[#050d08] p-4"
                       >
                         <div className="flex flex-wrap items-center gap-3">
-                          <span className="text-xl">{CATEGORIES[m.category].icon}</span>
+                          <span className="text-xl">
+                            {CATEGORIES[m.category].icon}
+                          </span>
                           <span className="font-semibold">{m.title}</span>
                           <span className="ms-auto text-lg font-bold" dir="ltr">
                             {formatMoney(m.amount_cents)}
@@ -870,13 +955,19 @@ export default async function PortalPage() {
                                 : "text-neutral-500"
                             }`}
                           >
-                            {m.due_at < today ? t("portal.overdue") : t("portal.due")}
+                            {m.due_at < today
+                              ? t("portal.overdue")
+                              : t("portal.due")}
                             {m.due_at}
                           </p>
                         )}
                         <form action={claimPaid} className="mt-3">
                           <input type="hidden" name="chargeId" value={m.id} />
-                          <input type="hidden" name="claim" value={m.claimed_at ? "0" : "1"} />
+                          <input
+                            type="hidden"
+                            name="claim"
+                            value={m.claimed_at ? "0" : "1"}
+                          />
                           <button
                             className={`rounded-lg border px-4 py-1.5 text-sm ${
                               m.claimed_at
@@ -884,7 +975,9 @@ export default async function PortalPage() {
                                 : "border-neutral-700 hover:border-red-600"
                             }`}
                           >
-                            {m.claimed_at ? t("portal.waiting") : t("portal.paidBtn")}
+                            {m.claimed_at
+                              ? t("portal.waiting")
+                              : t("portal.paidBtn")}
                           </button>
                         </form>
                       </div>
@@ -920,7 +1013,9 @@ export default async function PortalPage() {
         </div>
 
         <section className="space-y-4">
-          <SectionTitle id="announcements">{t("portal.announcements")}</SectionTitle>
+          <SectionTitle id="announcements">
+            {t("portal.announcements")}
+          </SectionTitle>
           {announcements.length === 0 && (
             <p className="text-neutral-400">{t("portal.noAnnouncements")}</p>
           )}
@@ -938,10 +1033,16 @@ export default async function PortalPage() {
                 <h3 className="mt-1 text-lg font-bold">{a.title}</h3>
                 {a.kind === "teams" && a.data ? (
                   <div className="mt-4">
-                    <TeamCards teams={JSON.parse(a.data).teams} labels={teamLabels} inner />
+                    <TeamCards
+                      teams={JSON.parse(a.data).teams}
+                      labels={teamLabels}
+                      inner
+                    />
                   </div>
                 ) : (
-                  <p className="mt-2 whitespace-pre-wrap text-neutral-300">{a.body}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-neutral-300">
+                    {a.body}
+                  </p>
                 )}
               </article>
             ))}
@@ -964,12 +1065,17 @@ export default async function PortalPage() {
               {t("portal.publicSite")}
             </Link>
             {me.role === "admin" && (
-              <Link href="/admin" className={`${moreLink} !border-gold text-gold`}>
+              <Link
+                href="/admin"
+                className={`${moreLink} !border-gold text-gold`}
+              >
                 {t("portal.dashboard")}
               </Link>
             )}
             <form action={logout} className="contents">
-              <button className={`${moreLink} text-neutral-400`}>{t("portal.logout")}</button>
+              <button className={`${moreLink} text-neutral-400`}>
+                {t("portal.logout")}
+              </button>
             </form>
           </div>
         </section>
