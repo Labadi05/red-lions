@@ -23,6 +23,14 @@ export default async function AdminBackupPage() {
 
         <div className="mt-6">
           <BackupButton />
+          <div className="mt-4">
+            <a
+              href="/admin/backup/download-all"
+              className="inline-block rounded-full border border-neutral-700 px-5 py-2 text-sm font-semibold hover:border-red-600"
+            >
+              📦 Download everything (database + photos &amp; clips)
+            </a>
+          </div>
         </div>
 
         <div className="mt-8 space-y-2">
