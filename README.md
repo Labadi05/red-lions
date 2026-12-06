@@ -143,7 +143,7 @@ To fix a sentence, edit its line in the matching file. Content typed by the capt
 ## Running in production
 
 - The site needs a Node.js server with a **persistent disk**: the database (`data/redlions.db`) and all uploads (`data/uploads/`) live in the `data` folder.
-- **Backups**: the database is copied to `data/backups/` every day and the newest 14 are kept. These copies sit on the same disk as the site, so the captain should also download one from the dashboard (`/admin/backup`) from time to time and keep it somewhere else. Uploaded photos and clips are not part of these backups yet.
+- **Backups**: A backup is made automatically every day: the database (the newest 14 are kept) and a copy of all photos and clips. you can Download everything and then and keep it somewhere safe off the server.
 - Set `SESSION_SECRET` and `ADMIN_PASSWORD` as environment variables on the server.
 
 
