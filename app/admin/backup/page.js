@@ -17,8 +17,9 @@ export default async function AdminBackupPage() {
         </Link>
         <h1 className="mt-4 text-4xl font-bold">Backups 💾</h1>
         <p className="mt-2 text-neutral-400">
-          A backup is made automatically every day, and the newest 14 are kept.
-          Download one now and then and keep it somewhere safe off the server.
+          A backup is made automatically every day: the database (the newest 14
+          are kept) and a copy of all photos and clips. Download everything now
+          and then and keep it somewhere safe off the server.
         </p>
 
         <div className="mt-6">
