@@ -47,6 +47,7 @@ Each player has an individual account created by the captain.
 - **Tactics**: the captain's formations, set pieces and plays, with arrows, notes and step-by-step animation (Play button), plus a tactic attached to the next match.
 - **Availability**: players mark themselves injured or away for a period; the captain is alerted and those players count as unavailable on planning screens, with excused absences kept out of their attendance rate.
 - **My info and birthdays**: players save their birthday (day and month) and phone number; the team sees a birthday banner and the next birthdays, while phone numbers stay private to the captain.
+- **Equipment**: Each player sees only his own items, with the captain's note.
 
 ## Captain's dashboard
 
@@ -71,6 +72,7 @@ Each player has an individual account created by the captain.
 - **Availability**: see who is injured or away now and coming up, add or remove entries, and see unavailable players on events, lineups and teams.
 - **Player info**: every player's birthday and phone number (call and WhatsApp buttons, copy all numbers), upcoming birthdays, and an optional "birthday today" phone alert.
 - **Backups**: the whole database is backed up automatically once a day (the newest 14 are kept in `data/backups/`). The captain can also press "Back up now" and download any backup to their own computer.
+- **Equipment**: track who holds the bibs, balls and other team materials. 
 
 ## Security and privacy
 
