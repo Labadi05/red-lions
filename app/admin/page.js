@@ -19,13 +19,13 @@ export default async function AdminPage({ searchParams }) {
   const active = FILTERS.some(([key]) => key === type) ? type : "all";
 
   const ranking = getRanking(active);
-    const newFeedback = db
+  const newFeedback = db
     .prepare("SELECT COUNT(*) AS n FROM feedback WHERE status = 'new'")
     .get().n;
-      const failures = db
+  const failures = db
     .prepare(
       `SELECT at, username, ip, reason FROM login_failures
-       WHERE at > datetime('now', '-7 days') ORDER BY id DESC LIMIT 15`
+       WHERE at > datetime('now', '-7 days') ORDER BY id DESC LIMIT 15`,
     )
     .all();
   const REASONS = {
@@ -38,7 +38,7 @@ export default async function AdminPage({ searchParams }) {
     .prepare(
       `SELECT p.id, p.number, p.name, p.position, u.username
        FROM players p LEFT JOIN users u ON u.player_id = p.id
-       ORDER BY CAST(p.number AS INTEGER)`
+       ORDER BY CAST(p.number AS INTEGER)`,
     )
     .all();
 
@@ -64,7 +64,7 @@ export default async function AdminPage({ searchParams }) {
             🗳️ Polls
           </Link>
 
-                    <Link href="/admin/money" className={linkStyle}>
+          <Link href="/admin/money" className={linkStyle}>
             💰 Money
           </Link>
 
@@ -76,7 +76,11 @@ export default async function AdminPage({ searchParams }) {
             📅 Availability
           </Link>
 
-                    <Link href="/admin/tactics" className={linkStyle}>
+          <Link href="/admin/equipment" className={linkStyle}>
+            🎽 Equipment
+          </Link>
+
+          <Link href="/admin/tactics" className={linkStyle}>
             🧠 Tactics
           </Link>
 
@@ -84,33 +88,34 @@ export default async function AdminPage({ searchParams }) {
             📇 Player info
           </Link>
 
-           <Link href="/admin/squad" className={linkStyle}>
+          <Link href="/admin/squad" className={linkStyle}>
             👥 Squad
           </Link>
-         
-           <Link href="/admin/messages" className={linkStyle}>
+
+          <Link href="/admin/messages" className={linkStyle}>
             📬 Messages
           </Link>
           <Link href="/admin/feedback" className={linkStyle}>
             💡 Feedback{newFeedback > 0 ? ` (${newFeedback} new)` : ""}
           </Link>
-           <Link href="/admin/notify" className={linkStyle}>
+          <Link href="/admin/notify" className={linkStyle}>
             🔔 Notify
           </Link>
-             <Link href="/admin/media" className={linkStyle}>
+          <Link href="/admin/media" className={linkStyle}>
             📸 Gallery
           </Link>
           <Link href="/admin/settings" className={linkStyle}>
             ⚙️ Site info
           </Link>
           <Link href="/admin/backup" className={linkStyle}>
-          
             💾 Backups
           </Link>
         </div>
 
-        <h2 className="mt-12 text-xl font-semibold text-red-500">Attendance ranking 📈</h2>
-                <details className="mt-10 rounded-xl border border-neutral-800 bg-neutral-900 p-4">
+        <h2 className="mt-12 text-xl font-semibold text-red-500">
+          Attendance ranking 📈
+        </h2>
+        <details className="mt-10 rounded-xl border border-neutral-800 bg-neutral-900 p-4">
           <summary className="cursor-pointer text-sm font-semibold">
             🔐 Failed logins, last 7 days ({failures.length}
             {failures.length === 15 ? "+" : ""})
@@ -143,8 +148,8 @@ export default async function AdminPage({ searchParams }) {
           )}
         </details>
         <p className="mt-1 text-sm text-neutral-400">
-          Only events you have checked in count. No-show = said &quot;Coming&quot; but
-          did not come.
+          Only events you have checked in count. No-show = said
+          &quot;Coming&quot; but did not come.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -165,8 +170,8 @@ export default async function AdminPage({ searchParams }) {
 
         {ranking.length === 0 ? (
           <p className="mt-6 text-neutral-500">
-            No data yet. Open <span className="text-neutral-300">Events</span> and use
-            ✔️ Check-in on a past event.
+            No data yet. Open <span className="text-neutral-300">Events</span>{" "}
+            and use ✔️ Check-in on a past event.
           </p>
         ) : (
           <div className="mt-6 overflow-x-auto rounded-xl border border-neutral-800">
@@ -188,22 +193,31 @@ export default async function AdminPage({ searchParams }) {
                   <tr key={r.id} className="border-t border-neutral-800">
                     <td className="px-3 py-3 text-neutral-500">{i + 1}</td>
                     <td className="px-3 py-3">
-                      <span className="font-black text-red-600">{r.number}</span> {r.name}
+                      <span className="font-black text-red-600">
+                        {r.number}
+                      </span>{" "}
+                      {r.name}
                     </td>
                     <td className="px-3 py-3 text-center">{r.events}</td>
                     <td className="px-3 py-3 text-center">{r.attended}</td>
-                    <td className={`px-3 py-3 text-center font-bold ${rateColor(r.rate)}`}>
+                    <td
+                      className={`px-3 py-3 text-center font-bold ${rateColor(r.rate)}`}
+                    >
                       {r.rate}%
                     </td>
                     <td className="px-3 py-3 text-center">{r.responseRate}%</td>
                     <td
                       className={`px-3 py-3 text-center ${
-                        r.no_shows > 0 ? "font-semibold text-red-400" : "text-neutral-500"
+                        r.no_shows > 0
+                          ? "font-semibold text-red-400"
+                          : "text-neutral-500"
                       }`}
                     >
                       {r.no_shows}
                     </td>
-                    <td className="px-3 py-3 text-center text-neutral-400">{r.declined}</td>
+                    <td className="px-3 py-3 text-center text-neutral-400">
+                      {r.declined}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -211,10 +225,12 @@ export default async function AdminPage({ searchParams }) {
           </div>
         )}
 
-        <h2 className="mt-14 text-xl font-semibold text-red-500">Player accounts</h2>
+        <h2 className="mt-14 text-xl font-semibold text-red-500">
+          Player accounts
+        </h2>
         <p className="mt-1 text-sm text-neutral-400">
-          Create or reset player logins. Send each player their username and password
-          privately (for example on WeChat).
+          Create or reset player logins. Send each player their username and
+          password privately (for example on WeChat).
         </p>
         <div className="mt-4 space-y-3">
           {players.map((p) => (
@@ -223,7 +239,9 @@ export default async function AdminPage({ searchParams }) {
               className="rounded-xl border border-neutral-800 bg-neutral-900 p-4"
             >
               <div className="flex items-center gap-3">
-                <span className="text-2xl font-black text-red-600">{p.number}</span>
+                <span className="text-2xl font-black text-red-600">
+                  {p.number}
+                </span>
                 <span className="font-medium">{p.name}</span>
                 <span className="text-sm text-neutral-500">{p.position}</span>
                 <span

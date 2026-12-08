@@ -29,6 +29,8 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import MyInfoForm from "@/components/portal/MyInfoForm";
 import { getBirthdays } from "@/lib/birthdays";
 import AttendanceList from "@/components/portal/AttendanceList";
+import { getMyEquipment } from "@/lib/equipment";
+import { EQUIPMENT_KINDS } from "@/lib/equipmentKinds";
 
 export const dynamic = "force-dynamic";
 
@@ -128,6 +130,7 @@ export default async function PortalPage() {
 
   const unread = getUnreadCount(session.uid);
   const mine = getMyAttendance(session.uid);
+  const myEquip = getMyEquipment(session.uid);
   const money = getMyPayments(session.uid);
   const payInfo = getPaymentInfo();
   const today = nowInJinzhou().slice(0, 10);
@@ -525,6 +528,44 @@ export default async function PortalPage() {
 
       {/* Sections */}
       <div className="mx-auto max-w-6xl space-y-12 px-6 pb-28 pt-4 lg:pb-16">
+        {myEquip.length > 0 && (
+          <section className="space-y-4">
+            <SectionTitle id="equipment">{t("equip.title")}</SectionTitle>
+            <div className="grid gap-4 md:grid-cols-2">
+              {myEquip.map((e) => (
+                <div key={e.id} className={panel}>
+                  <div className="flex items-center gap-3">
+                    <span className="text-3xl">
+                      {EQUIPMENT_KINDS[e.kind]?.icon ?? "📦"}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold">
+                        {e.name || t(`equip.${e.kind}`)}
+                        {e.qty > 1 && (
+                          <span className="ms-2 text-neutral-400" dir="ltr">
+                            ×{e.qty}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-neutral-500">
+                        {t("equip.since")}{" "}
+                        {formatDayMonth(e.since.slice(5), lang)}
+                      </div>
+                    </div>
+                  </div>
+                  {e.note && (
+                    <p className="mt-3 whitespace-pre-wrap rounded-lg border border-[#1c3a29] bg-[#050d08] p-3 text-sm text-neutral-200">
+                      <span className="text-neutral-500">
+                        📌 {t("equip.captainNote")}:{" "}
+                      </span>
+                      {e.note}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="space-y-4">
           <SectionTitle id="events">{t("portal.later")}</SectionTitle>
           {later.length === 0 && (
