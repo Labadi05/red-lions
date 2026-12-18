@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/auth";
 import { getRanking, rateColor } from "@/lib/attendance";
 import AccountForm from "./AccountForm";
 import { setAdminRole } from "./actions";
+import { AREAS, hasPermission } from "@/lib/permissions";
+import AdminAccessForm from "./AdminAccessForm";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,18 @@ export default async function AdminPage({ searchParams }) {
     )
     .all();
 
+      const admins = admin.is_owner
+    ? db
+        .prepare(
+          `SELECT u.id, u.username, u.perms, p.name, p.number
+           FROM users u LEFT JOIN players p ON p.id = u.player_id
+           WHERE u.role = 'admin' AND u.is_owner = 0
+           ORDER BY u.id`
+        )
+        .all()
+    : [];
+  const visibleAreas = AREAS.filter((a) => a.href && hasPermission(admin, a.key));
+
   const linkStyle =
     "rounded-full bg-red-600 px-5 py-2 text-sm font-semibold hover:bg-red-500";
 
@@ -56,59 +70,12 @@ export default async function AdminPage({ searchParams }) {
         <h1 className="mt-4 text-4xl font-bold">Captain&apos;s Dashboard 🦁</h1>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/admin/news" className={linkStyle}>
-            📣 Announcements
-          </Link>
-          <Link href="/admin/events" className={linkStyle}>
-            🗓️ Events
-          </Link>
-          <Link href="/admin/polls" className={linkStyle}>
-            🗳️ Polls
-          </Link>
-
-          <Link href="/admin/money" className={linkStyle}>
-            💰 Money
-          </Link>
-
-          <Link href="/admin/teams" className={linkStyle}>
-            🔀 Teams
-          </Link>
-
-          <Link href="/admin/availability" className={linkStyle}>
-            📅 Availability
-          </Link>
-
-          <Link href="/admin/equipment" className={linkStyle}>
-            🎽 Equipment
-          </Link>
-
-          <Link href="/admin/tactics" className={linkStyle}>
-            🧠 Tactics
-          </Link>
-
-          <Link href="/admin/info" className={linkStyle}>
-            📇 Player info
-          </Link>
-
-          <Link href="/admin/squad" className={linkStyle}>
-            👥 Squad
-          </Link>
-
-          <Link href="/admin/messages" className={linkStyle}>
-            📬 Messages
-          </Link>
-          <Link href="/admin/feedback" className={linkStyle}>
-            💡 Feedback{newFeedback > 0 ? ` (${newFeedback} new)` : ""}
-          </Link>
-          <Link href="/admin/notify" className={linkStyle}>
-            🔔 Notify
-          </Link>
-          <Link href="/admin/media" className={linkStyle}>
-            📸 Gallery
-          </Link>
-          <Link href="/admin/settings" className={linkStyle}>
-            ⚙️ Site info
-          </Link>
+                    {visibleAreas.map((a) => (
+            <Link key={a.key} href={a.href} className={linkStyle}>
+              {a.icon} {a.label}
+              {a.key === "feedback" && newFeedback > 0 ? ` (${newFeedback} new)` : ""}
+            </Link>
+          ))}
                     {admin.is_owner && (
             <Link href="/admin/backup" className={linkStyle}>
               💾 Backups
@@ -116,41 +83,49 @@ export default async function AdminPage({ searchParams }) {
           )}
         </div>
 
+                {visibleAreas.length === 0 && (
+          <p className="mt-4 text-sm text-neutral-400">
+            You don&apos;t have access to any areas yet. Ask the captain.
+          </p>
+        )}
+
         <h2 className="mt-12 text-xl font-semibold text-red-500">
           Attendance ranking 📈
         </h2>
-        <details className="mt-10 rounded-xl border border-neutral-800 bg-neutral-900 p-4">
-          <summary className="cursor-pointer text-sm font-semibold">
-            🔐 Failed logins, last 7 days ({failures.length}
-            {failures.length === 15 ? "+" : ""})
-          </summary>
-          {failures.length === 0 ? (
-            <p className="mt-3 text-sm text-neutral-500">None. All quiet.</p>
-          ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[420px] text-left text-xs">
-                <thead className="text-neutral-500">
-                  <tr>
-                    <th className="py-1 pr-3">When (UTC)</th>
-                    <th className="py-1 pr-3">Username</th>
-                    <th className="py-1 pr-3">Address</th>
-                    <th className="py-1">What happened</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {failures.map((f, i) => (
-                    <tr key={i} className="border-t border-neutral-800">
-                      <td className="py-1 pr-3 text-neutral-400">{f.at}</td>
-                      <td className="py-1 pr-3">{f.username || "(empty)"}</td>
-                      <td className="py-1 pr-3 text-neutral-400">{f.ip}</td>
-                      <td className="py-1">{REASONS[f.reason] ?? f.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </details>
+        {admin.is_owner && (
+  <details className="mt-10 rounded-xl border border-neutral-800 bg-neutral-900 p-4">
+    <summary className="cursor-pointer text-sm font-semibold">
+      🔐 Failed logins, last 7 days ({failures.length}
+      {failures.length === 15 ? "+" : ""})
+    </summary>
+    {failures.length === 0 ? (
+      <p className="mt-3 text-sm text-neutral-500">None. All quiet.</p>
+    ) : (
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[420px] text-left text-xs">
+          <thead className="text-neutral-500">
+            <tr>
+              <th className="py-1 pr-3">When (UTC)</th>
+              <th className="py-1 pr-3">Username</th>
+              <th className="py-1 pr-3">Address</th>
+              <th className="py-1">What happened</th>
+            </tr>
+          </thead>
+          <tbody>
+            {failures.map((f, i) => (
+              <tr key={i} className="border-t border-neutral-800">
+                <td className="py-1 pr-3 text-neutral-400">{f.at}</td>
+                <td className="py-1 pr-3">{f.username || "(empty)"}</td>
+                <td className="py-1 pr-3 text-neutral-400">{f.ip}</td>
+                <td className="py-1">{REASONS[f.reason] ?? f.reason}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </details>
+)}
         <p className="mt-1 text-sm text-neutral-400">
           Only events you have checked in count. No-show = said
           &quot;Coming&quot; but did not come.
@@ -229,71 +204,118 @@ export default async function AdminPage({ searchParams }) {
           </div>
         )}
 
-        <h2 className="mt-14 text-xl font-semibold text-red-500">
-          Player accounts
-        </h2>
-        <p className="mt-1 text-sm text-neutral-400">
-          Create or reset player logins. Send each player their username and
-          password privately (for example on WeChat).
-        </p>
-        <div className="mt-4 space-y-3">
-          {players.map((p) => (
-            <div
-              key={p.id}
-              className="rounded-xl border border-neutral-800 bg-neutral-900 p-4"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-2xl font-black text-red-600">
-                  {p.number}
-                </span>
-                <span className="font-medium">{p.name}</span>
-                <span className="text-sm text-neutral-500">{p.position}</span>
-                                {p.is_owner ? (
-                  <span className="rounded-full bg-yellow-900 px-2 py-0.5 text-xs text-yellow-300">
-                    👑 Captain
-                  </span>
-                ) : p.role === "admin" ? (
-                  <span className="rounded-full bg-blue-900 px-2 py-0.5 text-xs text-blue-300">
-                    🛡️ Admin
-                  </span>
-                ) : null}
-                <span
-                
-                  className={`ml-auto rounded-full px-2 py-0.5 text-xs ${
-                    p.username
-                      ? "bg-green-900 text-green-300"
-                      : "bg-neutral-800 text-neutral-400"
-                  }`}
-                >
-                  {p.username ? `Account: ${p.username}` : "No account"}
-                </span>
-              </div>
-              <AccountForm
-                playerId={p.id}
-                hasAccount={Boolean(p.username)}
-                defaultUsername={
-                  p.username ??
-                  `${p.name.toLowerCase().replace(/[^a-z0-9]/g, "")}${p.number}`
-                }
+   
+      {/* Vice Captain Access — Owner only */}
+      {admin.is_owner && admins.length > 0 && (
+        <>
+          <h2 className="mt-14 text-xl font-semibold text-red-500">
+            Vice captain access 🛡️
+          </h2>
+
+          <p className="mt-1 text-sm text-neutral-400">
+            Choose which areas each admin can use. Changes apply immediately.
+            Backups and giving admin access always stay with you.
+          </p>
+
+          <div className="mt-4 space-y-3">
+            {admins.map((a) => (
+              <AdminAccessForm
+                key={a.id}
+                userId={a.id}
+                title={`${a.name ?? a.username}${a.number ? ` (#${a.number})` : ""}`}
+                perms={a.perms}
               />
-                            {admin.is_owner && p.user_id && !p.is_owner && (
-                <form action={setAdminRole} className="mt-3">
-                  <input type="hidden" name="userId" value={p.user_id} />
-                  <input
-                    type="hidden"
-                    name="makeAdmin"
-                    value={p.role === "admin" ? "0" : "1"}
-                  />
-                  <button className="rounded-lg border border-blue-900 px-3 py-1 text-xs text-blue-300 hover:bg-blue-950">
-                    {p.role === "admin"
-                      ? "Remove admin access"
-                      : "Make vice captain (admin)"}
-                  </button>
-                </form>
-              )}
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Player Accounts — Accounts permission required */}
+      {hasPermission(admin, "accounts") && (
+        <>
+          <h2 className="mt-14 text-xl font-semibold text-red-500">
+            Player accounts
+          </h2>
+
+          <p className="mt-1 text-sm text-neutral-400">
+            Create or reset player logins. Send each player their username and
+            password privately (for example on WeChat).
+          </p>
+
+          <div className="mt-4 space-y-3">
+            {players.map((p) => (
+              <div
+                key={p.id}
+                className="rounded-xl border border-neutral-800 bg-neutral-900 p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl font-black text-red-600">
+                    {p.number}
+                  </span>
+
+                  <span className="font-medium">{p.name}</span>
+
+                  <span className="text-sm text-neutral-500">
+                    {p.position}
+                  </span>
+
+                  {p.is_owner ? (
+                    <span className="rounded-full bg-yellow-900 px-2 py-0.5 text-xs text-yellow-300">
+                      👑 Captain
+                    </span>
+                  ) : p.role === "admin" ? (
+                    <span className="rounded-full bg-blue-900 px-2 py-0.5 text-xs text-blue-300">
+                      🛡️ Admin
+                    </span>
+                  ) : null}
+
+                  <span
+                    className={`ml-auto rounded-full px-2 py-0.5 text-xs ${
+                      p.username
+                        ? "bg-green-900 text-green-300"
+                        : "bg-neutral-800 text-neutral-400"
+                    }`}
+                  >
+                    {p.username ? `Account: ${p.username}` : "No account"}
+                  </span>
+                </div>
+
+                <AccountForm
+                  playerId={p.id}
+                  hasAccount={Boolean(p.username)}
+                  defaultUsername={
+                    p.username ??
+                    `${p.name.toLowerCase().replace(/[^a-z0-9]/g, "")}${p.number}`
+                  }
+                />
+
+                {/* Only Owner can change admin roles */}
+                {admin.is_owner && p.user_id && !p.is_owner && (
+                  <form action={setAdminRole} className="mt-3">
+                    <input
+                      type="hidden"
+                      name="userId"
+                      value={p.user_id}
+                    />
+
+                    <input
+                      type="hidden"
+                      name="makeAdmin"
+                      value={p.role === "admin" ? "0" : "1"}
+                    />
+
+                    <button className="rounded-lg border border-blue-900 px-3 py-1 text-xs text-blue-300 hover:bg-blue-950">
+                      {p.role === "admin"
+                        ? "Remove admin access"
+                        : "Make vice captain (admin)"}
+                    </button>
+                  </form>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
       </div>
     </main>
   );

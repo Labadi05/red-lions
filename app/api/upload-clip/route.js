@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import db from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { UPLOAD_DIR } from "@/lib/media";
+import { hasPermission } from "@/lib/permissions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,10 +33,10 @@ function detectType(head) {
 export async function POST(request) {
   // Only the captain can upload
   const session = await getSession();
-  const user = session
-    ? db.prepare("SELECT role FROM users WHERE id = ?").get(session.uid)
+    const user = session
+    ? db.prepare("SELECT role, is_owner, perms FROM users WHERE id = ?").get(session.uid)
     : null;
-  if (!user || user.role !== "admin") return json({ error: "Not allowed." }, 403);
+  if (!user || !hasPermission(user, "media")) return json({ error: "Not allowed." }, 403);
 
   const url = new URL(request.url);
   const caption = (url.searchParams.get("caption") || "").trim().slice(0, 200);
