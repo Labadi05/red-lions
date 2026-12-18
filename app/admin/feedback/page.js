@@ -7,7 +7,7 @@ import { reviewFeedback, deleteFeedback } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminFeedbackPage() {
-  await requireAdmin();
+  await requireAdmin("feedback");
 
   const items = db
     .prepare(

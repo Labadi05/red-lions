@@ -22,7 +22,7 @@ function pickVisibility(formData) {
 }
 
 export async function uploadPhotos(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("media");
 
   const files = formData.getAll("photos").filter((f) => f instanceof File && f.size > 0);
   const caption = String(formData.get("caption") || "").trim().slice(0, 200);
@@ -86,7 +86,7 @@ export async function uploadPhotos(prevState, formData) {
 }
 
 export async function addVideo(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("media");
 
   const title = String(formData.get("title") || "").trim().slice(0, 200);
   const raw = String(formData.get("url") || "").trim();
@@ -113,7 +113,7 @@ export async function addVideo(prevState, formData) {
 }
 
 export async function setMediaVisibility(formData) {
-  await requireAdmin();
+  await requireAdmin("media");
   const id = Number(formData.get("id"));
   const visibility = formData.get("visibility") === "players" ? "players" : "public";
   db.prepare("UPDATE media SET visibility = ? WHERE id = ?").run(visibility, id);
@@ -121,7 +121,7 @@ export async function setMediaVisibility(formData) {
 }
 
 export async function deleteMedia(formData) {
-  await requireAdmin();
+  await requireAdmin("media");
   const id = Number(formData.get("id"));
 
   const row = db.prepare("SELECT * FROM media WHERE id = ?").get(id);

@@ -7,7 +7,7 @@ import EventForm from "../EventForm";
 export const dynamic = "force-dynamic";
 
 export default async function EditEventPage({ params }) {
-  await requireAdmin();
+  await requireAdmin("events");
   const { id } = await params;
 
   const event = db.prepare("SELECT * FROM events WHERE id = ?").get(Number(id));

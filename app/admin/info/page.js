@@ -10,7 +10,7 @@ import { toggleBirthdayAlerts } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminInfoPage() {
-  await requireAdmin();
+  await requireAdmin("info");
 
   const players = db
     .prepare(

@@ -25,7 +25,7 @@ function notify(id, title) {
 }
 
 export async function saveTactic(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("tactics");
 
   const id = Number(formData.get("id")) || null;
   const title = String(formData.get("title") || "").trim();
@@ -83,7 +83,7 @@ export async function saveTactic(prevState, formData) {
 }
 
 export async function setTacticPublished(formData) {
-  await requireAdmin();
+  await requireAdmin("tactics");
   const id = Number(formData.get("id"));
   const published = formData.get("published") === "1" ? 1 : 0;
 
@@ -97,7 +97,7 @@ export async function setTacticPublished(formData) {
 }
 
 export async function deleteTactic(formData) {
-  await requireAdmin();
+  await requireAdmin("tactics");
   db.prepare("DELETE FROM tactics WHERE id = ?").run(Number(formData.get("id")));
   refresh();
 }

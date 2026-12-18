@@ -9,7 +9,7 @@ import PhotoUpload from "./PhotoUpload";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSquadPage() {
-  await requireAdmin();
+  await requireAdmin("squad");
 
   const players = db
     .prepare(

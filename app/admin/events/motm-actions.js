@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { sendPush } from "@/lib/push";
 
 export async function openMotmVote(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("events");
 
   const eventId = Number(formData.get("eventId"));
   const event = db

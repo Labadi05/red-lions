@@ -13,7 +13,7 @@ function refresh() {
 }
 
 export async function createPoll(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("polls");
 
   const question = String(formData.get("question") || "").trim();
   const labels = String(formData.get("options") || "")
@@ -69,7 +69,7 @@ export async function createPoll(prevState, formData) {
 }
 
 export async function setPollClosed(formData) {
-  await requireAdmin();
+  await requireAdmin("polls");
   const id = Number(formData.get("id"));
   const close = formData.get("closed") === "1";
 
@@ -87,7 +87,7 @@ export async function setPollClosed(formData) {
 }
 
 export async function deletePoll(formData) {
-  await requireAdmin();
+  await requireAdmin("polls");
   const id = Number(formData.get("id"));
   db.prepare("DELETE FROM poll_votes WHERE poll_id = ?").run(id);
   db.prepare("DELETE FROM poll_options WHERE poll_id = ?").run(id);
@@ -96,7 +96,7 @@ export async function deletePoll(formData) {
 }
 
 export async function applyMotmWinner(formData) {
-  await requireAdmin();
+  await requireAdmin("polls");
 
   const pollId = Number(formData.get("pollId"));
   const optionId = Number(formData.get("optionId"));

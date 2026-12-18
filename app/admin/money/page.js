@@ -10,7 +10,7 @@ import { setPaid, markAllPaid, deleteCharge } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminMoneyPage() {
-  await requireAdmin();
+  await requireAdmin("money");
 
   const players = db
     .prepare("SELECT id, number, name FROM players ORDER BY CAST(number AS INTEGER)")

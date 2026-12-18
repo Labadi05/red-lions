@@ -25,7 +25,7 @@ function refresh(id) {
 }
 
 export async function uploadPlayerPhoto(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("squad");
 
   const id = Number(formData.get("id"));
   const file = formData.get("photo");
@@ -69,7 +69,7 @@ export async function uploadPlayerPhoto(prevState, formData) {
 }
 
 export async function removePlayerPhoto(formData) {
-  await requireAdmin();
+  await requireAdmin("squad");
 
   const id = Number(formData.get("id"));
   const player = db.prepare("SELECT photo FROM players WHERE id = ?").get(id);

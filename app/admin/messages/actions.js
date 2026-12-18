@@ -13,7 +13,7 @@ function refresh() {
 }
 
 export async function sendMessage(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("messages");
 
   const kind = String(formData.get("kind") || "");
   const subject = String(formData.get("subject") || "").trim();
@@ -69,7 +69,7 @@ export async function sendMessage(prevState, formData) {
 }
 
 export async function deleteMessage(formData) {
-  await requireAdmin();
+  await requireAdmin("messages");
   const id = Number(formData.get("id"));
   db.prepare("DELETE FROM message_recipients WHERE message_id = ?").run(id);
   db.prepare("DELETE FROM messages WHERE id = ?").run(id);

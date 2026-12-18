@@ -56,7 +56,7 @@ function Hold({ h }) {
 }
 
 export default async function AdminEquipmentPage() {
-  await requireAdmin();
+  await requireAdmin("equipment");
 
   const players = db
     .prepare("SELECT id, number, name FROM players ORDER BY CAST(number AS INTEGER)")

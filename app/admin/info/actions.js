@@ -17,7 +17,7 @@ function refresh() {
 }
 
 export async function saveInfoAdmin(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("info");
 
   const playerId = Number(formData.get("playerId"));
   if (!db.prepare("SELECT id FROM players WHERE id = ?").get(playerId)) {
@@ -42,7 +42,7 @@ export async function saveInfoAdmin(prevState, formData) {
 
 // The optional "birthday today" phone alert
 export async function toggleBirthdayAlerts(formData) {
-  await requireAdmin();
+  await requireAdmin("info");
   const on = formData.get("on") === "1" ? "1" : "0";
 
   db.prepare(

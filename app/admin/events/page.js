@@ -138,7 +138,7 @@ function EventCard({ e }) {
 }
 
 export default async function AdminEventsPage() {
-  await requireAdmin();
+  await requireAdmin("events");
 
   const now = nowInJinzhou();
   const upcoming = db

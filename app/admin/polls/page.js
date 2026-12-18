@@ -10,7 +10,7 @@ import { setPollClosed, deletePoll, applyMotmWinner } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPollsPage() {
-  await requireAdmin();
+  await requireAdmin("polls");
   const polls = getPolls(null, { withVoters: true });
 
   return (

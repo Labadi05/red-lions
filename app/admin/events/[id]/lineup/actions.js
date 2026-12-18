@@ -7,7 +7,7 @@ import { FORMATIONS, slotCount } from "@/lib/formations";
 import { sendPush } from "@/lib/push";
 
 export async function saveLineup(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("events");
 
   const eventId = Number(formData.get("eventId"));
   const formation = String(formData.get("formation") || "");

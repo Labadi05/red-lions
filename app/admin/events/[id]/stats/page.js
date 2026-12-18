@@ -8,7 +8,7 @@ import StatsForm from "./StatsForm";
 export const dynamic = "force-dynamic";
 
 export default async function MatchStatsPage({ params }) {
-  await requireAdmin();
+  await requireAdmin("events");
   const { id } = await params;
 
   const event = db

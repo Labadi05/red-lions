@@ -6,7 +6,7 @@ import SettingsForm from "./SettingsForm";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  await requireAdmin();
+  await requireAdmin("settings");
   const settings = getSettings();
 
   return (

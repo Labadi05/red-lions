@@ -6,7 +6,7 @@ import NotifyForm from "./NotifyForm";
 export const dynamic = "force-dynamic";
 
 export default async function AdminNotifyPage() {
-  await requireAdmin();
+  await requireAdmin("notify");
 
   const players = db
     .prepare(

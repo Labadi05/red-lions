@@ -46,7 +46,7 @@ function cleanTeams(raw) {
 
 // Publishes the teams as a players-only announcement
 export async function postTeams(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("teams");
 
   const title = String(formData.get("title") || "").trim();
   const body = String(formData.get("body") || "").trim();

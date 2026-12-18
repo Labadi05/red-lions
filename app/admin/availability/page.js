@@ -35,7 +35,7 @@ function Entry({ a }) {
 }
 
 export default async function AdminAvailabilityPage() {
-  await requireAdmin();
+  await requireAdmin("availability");
   const today = nowInJinzhou().slice(0, 10);
 
   const players = db

@@ -8,7 +8,7 @@ import { getUnavailableMap } from "@/lib/availability";
 export const dynamic = "force-dynamic";
 
 export default async function AdminTeamsPage({ searchParams }) {
-  await requireAdmin();
+  await requireAdmin("teams");
   const { event } = await searchParams;
   const eventId = Number(event) || null;
 

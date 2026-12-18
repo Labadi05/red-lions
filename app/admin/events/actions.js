@@ -16,7 +16,7 @@ function parseScore(value) {
 }
 
 export async function saveEvent(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("events");
 
   const id = Number(formData.get("id")) || null;
   const type = String(formData.get("type") || "");
@@ -94,7 +94,7 @@ export async function saveEvent(prevState, formData) {
 }
 
 export async function deleteEvent(formData) {
-  await requireAdmin();
+  await requireAdmin("events");
   const id = Number(formData.get("id"));
   db.prepare("DELETE FROM attendance WHERE event_id = ?").run(id);
   db.prepare("DELETE FROM match_stats WHERE event_id = ?").run(id);

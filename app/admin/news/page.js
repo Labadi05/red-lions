@@ -8,7 +8,7 @@ import { deleteAnnouncement } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminNewsPage() {
-  await requireAdmin();
+  await requireAdmin("news");
 
   const items = db.prepare("SELECT * FROM announcements ORDER BY id DESC").all();
 

@@ -8,7 +8,7 @@ import { setMediaVisibility, deleteMedia } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminMediaPage() {
-  await requireAdmin();
+  await requireAdmin("media");
   const items = db.prepare("SELECT * FROM media ORDER BY id DESC LIMIT 200").all();
 
   return (

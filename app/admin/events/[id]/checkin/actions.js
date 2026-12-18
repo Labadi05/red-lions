@@ -12,7 +12,7 @@ function refresh(eventId) {
 }
 
 export async function saveCheckins(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("events");
 
   const eventId = Number(formData.get("eventId"));
   const event = db.prepare("SELECT id FROM events WHERE id = ?").get(eventId);
@@ -36,7 +36,7 @@ export async function saveCheckins(prevState, formData) {
 }
 
 export async function removeCheckins(formData) {
-  await requireAdmin();
+  await requireAdmin("events");
   const eventId = Number(formData.get("eventId"));
   db.prepare("DELETE FROM checkins WHERE event_id = ?").run(eventId);
   refresh(eventId);

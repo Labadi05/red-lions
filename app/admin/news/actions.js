@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { sendPush } from "@/lib/push";
 
 export async function saveAnnouncement(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("news");
 
   const id = Number(formData.get("id")) || null;
   const title = String(formData.get("title") || "").trim();
@@ -46,7 +46,7 @@ export async function saveAnnouncement(prevState, formData) {
 }
 
 export async function deleteAnnouncement(formData) {
-  await requireAdmin();
+  await requireAdmin("news");
   const id = Number(formData.get("id"));
   db.prepare("DELETE FROM announcements WHERE id = ?").run(id);
 

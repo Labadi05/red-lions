@@ -30,7 +30,7 @@ function readFields(formData) {
 }
 
 export async function addPlayer(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("squad");
 
   const fields = readFields(formData);
   if (fields.error) return { error: fields.error };
@@ -47,7 +47,7 @@ export async function addPlayer(prevState, formData) {
 }
 
 export async function updatePlayer(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("squad");
 
   const id = Number(formData.get("id"));
   const fields = readFields(formData);
@@ -70,7 +70,7 @@ export async function updatePlayer(prevState, formData) {
 }
 
 export async function deletePlayer(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("squad");
 
   const id = Number(formData.get("id"));
   const player = db.prepare("SELECT is_captain FROM players WHERE id = ?").get(id);

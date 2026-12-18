@@ -18,7 +18,7 @@ function refresh() {
 }
 
 export async function addAvailabilityAdmin(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("availability");
 
   const playerId = Number(formData.get("playerId"));
   const kind = String(formData.get("kind") || "");
@@ -47,7 +47,7 @@ export async function addAvailabilityAdmin(prevState, formData) {
 }
 
 export async function deleteAvailabilityAdmin(formData) {
-  await requireAdmin();
+  await requireAdmin("availability");
   db.prepare("DELETE FROM availability WHERE id = ?").run(Number(formData.get("id")));
   refresh();
 }

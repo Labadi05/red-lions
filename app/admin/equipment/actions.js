@@ -12,7 +12,7 @@ function refresh() {
 }
 
 export async function assignEquipment(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("equipment");
 
   const playerId = Number(formData.get("playerId"));
   const kind = String(formData.get("kind") || "");
@@ -37,7 +37,7 @@ export async function assignEquipment(prevState, formData) {
 }
 
 export async function updateEquipmentNote(formData) {
-  await requireAdmin();
+  await requireAdmin("equipment");
   const note = String(formData.get("note") || "").trim().slice(0, 300);
   db.prepare("UPDATE equipment_holds SET note = ? WHERE id = ?").run(
     note,
@@ -47,7 +47,7 @@ export async function updateEquipmentNote(formData) {
 }
 
 export async function returnEquipment(formData) {
-  await requireAdmin();
+  await requireAdmin("equipment");
   db.prepare(
     "UPDATE equipment_holds SET returned_at = ? WHERE id = ? AND returned_at IS NULL"
   ).run(nowInJinzhou().slice(0, 10), Number(formData.get("id")));
@@ -55,7 +55,7 @@ export async function returnEquipment(formData) {
 }
 
 export async function deleteEquipment(formData) {
-  await requireAdmin();
+  await requireAdmin("equipment");
   db.prepare("DELETE FROM equipment_holds WHERE id = ?").run(Number(formData.get("id")));
   refresh();
 }

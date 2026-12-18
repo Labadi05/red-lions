@@ -13,7 +13,7 @@ function refresh() {
 }
 
 export async function reviewFeedback(formData) {
-  await requireAdmin();
+  await requireAdmin("feedback");
 
   const id = Number(formData.get("id"));
   const status = String(formData.get("status") || "");
@@ -49,7 +49,7 @@ export async function reviewFeedback(formData) {
 }
 
 export async function deleteFeedback(formData) {
-  await requireAdmin();
+  await requireAdmin("feedback");
   const id = Number(formData.get("id"));
   db.prepare("DELETE FROM feedback WHERE id = ?").run(id);
   refresh();

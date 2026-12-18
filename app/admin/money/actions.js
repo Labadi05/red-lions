@@ -12,7 +12,7 @@ function refresh() {
 }
 
 export async function createCharge(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("money");
 
   const category = String(formData.get("category") || "");
   const title = String(formData.get("title") || "").trim();
@@ -76,7 +76,7 @@ export async function createCharge(prevState, formData) {
 }
 
 export async function setPaid(formData) {
-  await requireAdmin();
+  await requireAdmin("money");
   const chargeId = Number(formData.get("chargeId"));
   const playerId = Number(formData.get("playerId"));
   const paid = formData.get("paid") === "1";
@@ -110,7 +110,7 @@ export async function setPaid(formData) {
 }
 
 export async function markAllPaid(formData) {
-  await requireAdmin();
+  await requireAdmin("money");
   const chargeId = Number(formData.get("chargeId"));
 
   const waiting = db
@@ -139,7 +139,7 @@ export async function markAllPaid(formData) {
 }
 
 export async function deleteCharge(formData) {
-  await requireAdmin();
+  await requireAdmin("money");
   const chargeId = Number(formData.get("chargeId"));
   db.prepare("DELETE FROM charge_items WHERE charge_id = ?").run(chargeId);
   db.prepare("DELETE FROM charges WHERE id = ?").run(chargeId);
@@ -147,7 +147,7 @@ export async function deleteCharge(formData) {
 }
 
 export async function savePaymentInfo(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("money");
   const text = String(formData.get("payment_info") || "").trim();
   if (text.length > 500) return { error: "That note is too long (max 500 characters)." };
 

@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { sendPush } from "@/lib/push";
 
 export async function sendManualPush(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("notify");
 
   const title = String(formData.get("title") || "").trim();
   const body = String(formData.get("body") || "").trim();

@@ -8,7 +8,7 @@ import TacticEditor from "../TacticEditor";
 export const dynamic = "force-dynamic";
 
 export default async function TacticPage({ params }) {
-  await requireAdmin();
+  await requireAdmin("tactics");
   const { id } = await params;
 
   let tactic;

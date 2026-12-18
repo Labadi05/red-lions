@@ -13,7 +13,7 @@ function toCount(value) {
 }
 
 export async function saveMatchStats(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("events");
 
   const eventId = Number(formData.get("eventId"));
   const event = db

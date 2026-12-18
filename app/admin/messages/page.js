@@ -9,7 +9,7 @@ import { deleteMessage } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function AdminMessagesPage() {
-  await requireAdmin();
+  await requireAdmin("messages");
 
   const players = db
     .prepare(

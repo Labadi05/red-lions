@@ -14,7 +14,7 @@ const TEXT_LIMITS = {
 };
 
 export async function saveSettings(prevState, formData) {
-  await requireAdmin();
+  await requireAdmin("settings");
 
   const values = {};
 

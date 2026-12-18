@@ -9,7 +9,7 @@ import { getUnavailableMap } from "@/lib/availability"
 export const dynamic = "force-dynamic";
 
 export default async function LineupPage({ params }) {
-  await requireAdmin();
+  await requireAdmin("events");
   const { id } = await params;
 
   const event = db
