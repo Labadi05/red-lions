@@ -3,6 +3,7 @@ import db from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getRanking, rateColor } from "@/lib/attendance";
 import AccountForm from "./AccountForm";
+import { setAdminRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ const FILTERS = [
 ];
 
 export default async function AdminPage({ searchParams }) {
-  await requireAdmin();
+    const admin = await requireAdmin();
   const { type } = await searchParams;
   const active = FILTERS.some(([key]) => key === type) ? type : "all";
 
@@ -36,9 +37,10 @@ export default async function AdminPage({ searchParams }) {
 
   const players = db
     .prepare(
-      `SELECT p.id, p.number, p.name, p.position, u.username
+            `SELECT p.id, p.number, p.name, p.position, u.username,
+              u.id AS user_id, u.role, u.is_owner
        FROM players p LEFT JOIN users u ON u.player_id = p.id
-       ORDER BY CAST(p.number AS INTEGER)`,
+       ORDER BY CAST(p.number AS INTEGER)`
     )
     .all();
 
@@ -107,9 +109,11 @@ export default async function AdminPage({ searchParams }) {
           <Link href="/admin/settings" className={linkStyle}>
             ⚙️ Site info
           </Link>
-          <Link href="/admin/backup" className={linkStyle}>
-            💾 Backups
-          </Link>
+                    {admin.is_owner && (
+            <Link href="/admin/backup" className={linkStyle}>
+              💾 Backups
+            </Link>
+          )}
         </div>
 
         <h2 className="mt-12 text-xl font-semibold text-red-500">
@@ -244,7 +248,17 @@ export default async function AdminPage({ searchParams }) {
                 </span>
                 <span className="font-medium">{p.name}</span>
                 <span className="text-sm text-neutral-500">{p.position}</span>
+                                {p.is_owner ? (
+                  <span className="rounded-full bg-yellow-900 px-2 py-0.5 text-xs text-yellow-300">
+                    👑 Captain
+                  </span>
+                ) : p.role === "admin" ? (
+                  <span className="rounded-full bg-blue-900 px-2 py-0.5 text-xs text-blue-300">
+                    🛡️ Admin
+                  </span>
+                ) : null}
                 <span
+                
                   className={`ml-auto rounded-full px-2 py-0.5 text-xs ${
                     p.username
                       ? "bg-green-900 text-green-300"
@@ -262,6 +276,21 @@ export default async function AdminPage({ searchParams }) {
                   `${p.name.toLowerCase().replace(/[^a-z0-9]/g, "")}${p.number}`
                 }
               />
+                            {admin.is_owner && p.user_id && !p.is_owner && (
+                <form action={setAdminRole} className="mt-3">
+                  <input type="hidden" name="userId" value={p.user_id} />
+                  <input
+                    type="hidden"
+                    name="makeAdmin"
+                    value={p.role === "admin" ? "0" : "1"}
+                  />
+                  <button className="rounded-lg border border-blue-900 px-3 py-1 text-xs text-blue-300 hover:bg-blue-950">
+                    {p.role === "admin"
+                      ? "Remove admin access"
+                      : "Make vice captain (admin)"}
+                  </button>
+                </form>
+              )}
             </div>
           ))}
         </div>
