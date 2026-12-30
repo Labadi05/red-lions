@@ -95,6 +95,41 @@ Each player has an individual account created by the captain.
 - Fonts through `next/font` (Geist, and Cairo for Arabic), served from the site itself
 
 
+
+##  Project Structure
+
+
+red-lions/
+├── app/                                         # pages and routes
+│   ├── page.js, layout.js                       # home page and shared layout
+│   ├── about/, squad/, fixtures/, news/         # public pages: team, squad,
+│   ├── stats/, gallery/, contact/, install/     # matches, news, statistics, gallery
+│   ├── login/                                   # sign-in page and server action
+│   ├── portal/                                  # players' portal
+│   ├── admin/                                   # captain's dashboard
+│   │   ├── events/, money/, squad/, news/ ...   # one folder per area
+│   │   ├── equipment/                           # equipment tracker
+│   │   └── backup/                              # backups (owner only)
+│   ├── media/, clip/, player-photo/             # serve stored files safely
+│   └── api/upload-clip/                         # video upload (100 MB limit)
+├── components/                                  # shared interface parts
+│   ├── portal/                                  # portal components
+│   └── tactics/                                 # tactics board
+├── lib/                                         # logic, database and security
+│   ├── db.js                                    # tables and migrations
+│   ├── session.js, auth.js                      # login cookie, roles
+│   ├── permissions.js                           # admin areas and permissions
+│   ├── rateLimit.js                             # login lock-out
+│   ├── attendance.js                            # ranking and attendance rates
+│   ├── backup.js, scheduler.js                  # daily backup and scheduled jobs
+│   └── i18n/                                    # English and Arabic texts
+├── public/                                      # service worker, offline page, icons
+├── scripts/                                     # smoke test and load test
+├── data/                                        # database, uploads, backups (not in Git)
+├── instrumentation.js                           # starts the scheduler once
+└── next.config.mjs                              # security headers and limits
+
+
 ## Getting started
 
 Requirements: [Node.js](https://nodejs.org/) (LTS).
