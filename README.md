@@ -99,11 +99,14 @@ Each player has an individual account created by the captain.
 ##  Project Structure
 
 
+## Project structure
+
+```text
 red-lions/
 ├── app/                                         # pages and routes
 │   ├── page.js, layout.js                       # home page and shared layout
-│   ├── about/, squad/, fixtures/, news/         # public pages: team, squad,
-│   ├── stats/, gallery/, contact/, install/     # matches, news, statistics, gallery
+│   ├── about/, squad/, fixtures/, news/         # public pages
+│   ├── stats/, gallery/, contact/, install/     # public pages
 │   ├── login/                                   # sign-in page and server action
 │   ├── portal/                                  # players' portal
 │   ├── admin/                                   # captain's dashboard
@@ -128,7 +131,22 @@ red-lions/
 ├── data/                                        # database, uploads, backups (not in Git)
 ├── instrumentation.js                           # starts the scheduler once
 └── next.config.mjs                              # security headers and limits
+```
 
+### Where to look
+
+| If you want to change... | Look in |
+|---|---|
+| Database tables | `lib/db.js` |
+| Login, sessions, lock-out | `app/login/`, `lib/session.js`, `lib/rateLimit.js` |
+| Who can open which admin area | `lib/auth.js`, `lib/permissions.js` |
+| Attendance rules and ranking | `lib/attendance.js` |
+| Backups | `lib/backup.js`, `app/admin/backup/` |
+| English and Arabic text | `lib/i18n/` |
+| Player portal screens | `app/portal/`, `components/portal/` |
+| Tests | `scripts/smoke-test.mjs`, `scripts/load-test.mjs` |
+
+> `data/` and `.env.local` are not stored in Git. They hold the database, uploads and secrets.
 
 ## Getting started
 
