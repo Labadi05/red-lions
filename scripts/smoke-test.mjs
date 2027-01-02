@@ -67,7 +67,7 @@ for (const path of PUBLIC) {
 }
 
 // ---------- 2. Private pages need a login ----------
-for (const path of ["/portal", "/portal/inbox", "/admin", "/admin/money", "/admin/squad"]) {
+for (const path of ["/portal", "/portal/inbox", "/admin", "/admin/money", "/admin/squad", "/admin/ratings"]) {
   const res = await get(path);
   record(`S${String(n++).padStart(2, "0")}`, "Access control", `GET ${path} without login`, "redirect to /login", `${res.status} ${res.headers.get("location") ?? ""}`.trim(), redirectsToLogin(res));
 }
